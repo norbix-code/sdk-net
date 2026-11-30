@@ -626,6 +626,16 @@
       ResponseType: CreateAccountResponse,
       Response: {
         Token: test-token,
+        Auth: {
+          UserId: Guid_1,
+          SessionId: Guid_1,
+          UserName: test-userName,
+          DisplayName: test-displayName,
+          ReferrerUrl: https://example.test/referrerUrl,
+          BearerToken: test-bearerToken,
+          RefreshToken: test-refreshToken,
+          RefreshTokenExpiry: DateTime_1
+        },
         Id: Guid_1,
         Status: test-status,
         Warnings: [

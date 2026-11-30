@@ -629,6 +629,8 @@
           requireEmailVerification: true,
           verificationCallback: test-verificationCallback,
           welcomeEmailTemplate: user@example.test,
+          allowPasswordChangedEmail: true,
+          passwordChangedEmailTemplate: user@example.test,
           bindings: [
             null
           ],

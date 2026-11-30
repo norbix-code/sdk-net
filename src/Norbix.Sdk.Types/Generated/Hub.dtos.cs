@@ -8160,6 +8160,9 @@ namespace Norbix.Sdk.Types.Hub;
 
         [DataMember]
         public virtual MembershipEmailActionSettingsDto? DeactivationViaEmail { get; set; }
+
+        [DataMember]
+        public virtual MembershipEmailActionSettingsDto? PasswordChangedViaEmail { get; set; }
     }
 
     [DataContract]
@@ -11576,6 +11579,9 @@ namespace Norbix.Sdk.Types.Hub;
     {
         [DataMember]
         public virtual string? Token { get; set; }
+
+        [DataMember]
+        public virtual AuthenticateResponse? Auth { get; set; }
     }
 
     [NorbixRoute("/{version}/account/ai/service-users", "POST")]
@@ -15877,7 +15883,7 @@ namespace Norbix.Sdk.Types.Hub;
     }
 
     ///<summary>
-    ///Beta: what a workflow's one-click link will do — no sign-in, nothing changes. POST the same URL to answer.
+    ///What a workflow's one-click link will do — no sign-in, nothing changes. POST the same URL to answer.
     ///</summary>
     [NorbixRoute("/{version}/code/workflows/resume/{Token}", "GET")]
     [DataContract]
@@ -16105,7 +16111,7 @@ namespace Norbix.Sdk.Types.Hub;
     }
 
     ///<summary>
-    ///Beta: answers a workflow's waiting step with a one-click link — no sign-in; the run goes on as the workflow's execution identity.
+    ///Answers a workflow's waiting step with a one-click link — no sign-in; the run goes on as the workflow's execution identity.
     ///</summary>
     [NorbixRoute("/{version}/code/workflows/resume/{Token}", "POST")]
     [DataContract]
@@ -20009,6 +20015,26 @@ namespace Norbix.Sdk.Types.Hub;
     {
     }
 
+    [NorbixRoute("/{version}/files/upload-link/commit", "POST")]
+    public partial class CommitFileUploadLink
+        : CodeMashRequestBase, INorbixRequest<EmptyResponse>
+    {
+        ///<summary>
+        ///The files integration id, as given to request_file_upload_link.
+        ///</summary>
+        public virtual string FilesIntegrationId { get; set; }
+
+        ///<summary>
+        ///The same Path as given to request_file_upload_link.
+        ///</summary>
+        public virtual string Path { get; set; }
+
+        ///<summary>
+        ///Optional. The name people see; the last part of Path when absent.
+        ///</summary>
+        public virtual string? FileName { get; set; }
+    }
+
     [NorbixRoute("/{version}/files/item", "GET")]
     public partial class GetFile
         : CodeMashRequestBase, INorbixRequest<GetFileResponse>
@@ -20076,6 +20102,75 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual PaginatedResponse<FileResourceRefDto>? List { get; set; }
         public virtual IList<string>? Folders { get; set; }
         public virtual IList<PublicFolderDto>? PublicFolders { get; set; }
+    }
+
+    [NorbixRoute("/{version}/files/import", "POST")]
+    public partial class ImportFileFromLink
+        : CodeMashRequestBase, INorbixRequest<ImportFileFromLinkResponse>
+    {
+        ///<summary>
+        ///The files integration id to store into, from get_files_integrations.
+        ///</summary>
+        public virtual string FilesIntegrationId { get; set; }
+
+        ///<summary>
+        ///The public https link of the file. Signed links are fine; their query is never shown or logged.
+        ///</summary>
+        public virtual string Url { get; set; }
+
+        ///<summary>
+        ///Where the file goes, folders included, e.g. marketing/launch/scene-1.mp4.
+        ///</summary>
+        public virtual string Path { get; set; }
+
+        ///<summary>
+        ///Optional. The name people see; the last part of Path when absent.
+        ///</summary>
+        public virtual string? FileName { get; set; }
+    }
+
+    public partial class ImportFileFromLinkResponse
+        : ResponseBase
+    {
+        public virtual string? Path { get; set; }
+        public virtual string? FileName { get; set; }
+        public virtual long? SizeBytes { get; set; }
+        public virtual string? ContentType { get; set; }
+        public virtual bool? Verified { get; set; }
+    }
+
+    [NorbixRoute("/{version}/files/upload-link", "POST")]
+    public partial class RequestFileUploadLink
+        : CodeMashRequestBase, INorbixRequest<RequestFileUploadLinkResponse>
+    {
+        ///<summary>
+        ///The files integration id to store into, from get_files_integrations.
+        ///</summary>
+        public virtual string FilesIntegrationId { get; set; }
+
+        ///<summary>
+        ///Where the file goes, folders included, e.g. marketing/launch/cover.png.
+        ///</summary>
+        public virtual string Path { get; set; }
+
+        ///<summary>
+        ///The file's media type, e.g. image/png or video/mp4. Send the same value as the PUT's Content-Type header.
+        ///</summary>
+        public virtual string FileContentType { get; set; }
+
+        ///<summary>
+        ///Optional. How long the link works, in seconds (default 15 minutes).
+        ///</summary>
+        public virtual int? ExpirationSeconds { get; set; }
+    }
+
+    public partial class RequestFileUploadLinkResponse
+        : ResponseBase
+    {
+        public virtual string? UploadUrl { get; set; }
+        public virtual string? Method { get; set; }
+        public virtual string? ContentType { get; set; }
+        public virtual string? Next { get; set; }
     }
 
     [NorbixRoute("/{version}/files/item/use", "POST")]
@@ -21100,7 +21195,7 @@ namespace Norbix.Sdk.Types.Hub;
         : CodeMashRequestBase, INorbixRequest<GetMembershipEmailBindingsResponse>
     {
         ///<summary>
-        ///Welcome, Verification, PasswordReset, Invitation, Deactivation or LoginAlert.
+        ///Welcome, Verification, PasswordReset, Invitation, Deactivation, LoginAlert or PasswordChanged.
         ///</summary>
         public virtual string Setting { get; set; }
 
@@ -21212,12 +21307,22 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual string? WelcomeEmailTemplate { get; set; }
 
         ///<summary>
-        ///With a template setting (RegistrationTemplate, PasswordResetTemplate, UserInvitationTemplate, UserVerificationTemplate, UserDeactivationTemplate) or Setting = 'EmailBindings': the values of the template's tokens Norbix does not fill (GET membership/settings/email-bindings lists them). Omit = keep the stored ones; the save is refused while a token has no value.
+        ///Setting = 'AllowPasswordChangedEmail': true = a password change or a finished reset sends the "Your password was changed" security e-mail (the default), false = it sends nothing.
+        ///</summary>
+        public virtual bool? AllowPasswordChangedEmail { get; set; }
+
+        ///<summary>
+        ///Setting = 'PasswordChangedTemplate': the "Password changed" e-mail template id (tmpl_…) of this environment; empty = the built-in "Password changed" template.
+        ///</summary>
+        public virtual string? PasswordChangedEmailTemplate { get; set; }
+
+        ///<summary>
+        ///With a template setting (RegistrationTemplate, PasswordResetTemplate, UserInvitationTemplate, UserVerificationTemplate, UserDeactivationTemplate, PasswordChangedTemplate) or Setting = 'EmailBindings': the values of the template's tokens Norbix does not fill (GET membership/settings/email-bindings lists them). Omit = keep the stored ones; the save is refused while a token has no value.
         ///</summary>
         public virtual List<MembershipTokenBindingDto>? Bindings { get; set; }
 
         ///<summary>
-        ///Setting = 'EmailBindings': which e-mail the bindings are for (Welcome, Verification, PasswordReset, Invitation, Deactivation, LoginAlert).
+        ///Setting = 'EmailBindings': which e-mail the bindings are for (Welcome, Verification, PasswordReset, Invitation, Deactivation, LoginAlert, PasswordChanged).
         ///</summary>
         public virtual string? BindingsEvent { get; set; }
 
@@ -25899,4 +26004,53 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual int? PageSize { get; set; }
         public virtual string? StartingAfter { get; set; }
         public virtual string? EndingBefore { get; set; }
+    }
+
+    ///<summary>
+    ///A sign-in answer: the session, the tokens and who is signed in.
+    ///</summary>
+    [DataContract]
+    public partial class AuthenticateResponse
+    {
+        [DataMember(Order=1)]
+        public virtual string? UserId { get; set; }
+
+        [DataMember(Order=2)]
+        public virtual string? SessionId { get; set; }
+
+        [DataMember(Order=3)]
+        public virtual string? UserName { get; set; }
+
+        [DataMember(Order=4)]
+        public virtual string? DisplayName { get; set; }
+
+        [DataMember(Order=5)]
+        public virtual string? ReferrerUrl { get; set; }
+
+        [DataMember(Order=6)]
+        public virtual string? BearerToken { get; set; }
+
+        [DataMember(Order=7)]
+        public virtual string? RefreshToken { get; set; }
+
+        [DataMember(Order=8)]
+        public virtual DateTime? RefreshTokenExpiry { get; set; }
+
+        [DataMember(Order=9)]
+        public virtual string? ProfileUrl { get; set; }
+
+        [DataMember(Order=10)]
+        public virtual List<string>? Roles { get; set; }
+
+        [DataMember(Order=11)]
+        public virtual List<string>? Permissions { get; set; }
+
+        [DataMember(Order=12)]
+        public virtual string? AuthProvider { get; set; }
+
+        [DataMember(Order=13)]
+        public virtual ResponseStatus? ResponseStatus { get; set; }
+
+        [DataMember(Order=14)]
+        public virtual Dictionary<string, string>? Meta { get; set; }
     }
