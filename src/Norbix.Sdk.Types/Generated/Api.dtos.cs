@@ -1326,6 +1326,43 @@ namespace Norbix.Sdk.Types.Api;
     ///<summary>
     ///Files
     ///</summary>
+    [NorbixRoute("/{version}/files/{filesIntegrationId}/import", "POST")]
+    [DataContract]
+    public partial class ImportFileFromUrlRequest
+        : CodeMashRequestBase, INorbixRequest<ImportFileFromUrlResponse>
+    {
+        [DataMember]
+        public virtual string FilesIntegrationId { get; set; }
+
+        [DataMember]
+        public virtual string Url { get; set; }
+
+        [DataMember]
+        public virtual string Path { get; set; }
+
+        [DataMember]
+        public virtual string? FileName { get; set; }
+
+        [DataMember]
+        public virtual string? OwnerUserId { get; set; }
+
+        [DataMember]
+        public virtual bool? ReassignOwner { get; set; }
+    }
+
+    public partial class ImportFileFromUrlResponse
+        : ResponseBase
+    {
+        public virtual string? Path { get; set; }
+        public virtual string? FileName { get; set; }
+        public virtual long? SizeBytes { get; set; }
+        public virtual string? ContentType { get; set; }
+        public virtual bool? Verified { get; set; }
+    }
+
+    ///<summary>
+    ///Files
+    ///</summary>
     [NorbixRoute("/{version}/files/{filesIntegrationId}", "GET")]
     [DataContract]
     public partial class ListFilesRequest
@@ -5905,7 +5942,7 @@ namespace Norbix.Sdk.Types.Api;
     }
 
     ///<summary>
-    ///Beta: what a workflow's one-click link will do — no sign-in, nothing changes. POST the same URL to answer.
+    ///What a workflow's one-click link will do — no sign-in, nothing changes. POST the same URL to answer.
     ///</summary>
     [NorbixRoute("/{version}/code/workflows/resume/{Token}", "GET")]
     [DataContract]
@@ -6067,7 +6104,7 @@ namespace Norbix.Sdk.Types.Api;
     }
 
     ///<summary>
-    ///Beta: answers a workflow's waiting step with a one-click link — no sign-in; the run goes on as the workflow's execution identity.
+    ///Answers a workflow's waiting step with a one-click link — no sign-in; the run goes on as the workflow's execution identity.
     ///</summary>
     [NorbixRoute("/{version}/code/workflows/resume/{Token}", "POST")]
     [DataContract]
@@ -7009,6 +7046,26 @@ namespace Norbix.Sdk.Types.Api;
         public virtual PaginatedResponse<EmailCampaignBatchNotificationDto>? List { get; set; }
     }
 
+    [NorbixRoute("/{version}/files/upload-link/commit", "POST")]
+    public partial class CommitFileUploadLink
+        : CodeMashRequestBase, INorbixRequest<EmptyResponse>
+    {
+        ///<summary>
+        ///The files integration id, as given to request_file_upload_link.
+        ///</summary>
+        public virtual string FilesIntegrationId { get; set; }
+
+        ///<summary>
+        ///The same Path as given to request_file_upload_link.
+        ///</summary>
+        public virtual string Path { get; set; }
+
+        ///<summary>
+        ///Optional. The name people see; the last part of Path when absent.
+        ///</summary>
+        public virtual string? FileName { get; set; }
+    }
+
     [NorbixRoute("/{version}/files/item", "GET")]
     public partial class GetFile
         : CodeMashRequestBase, INorbixRequest<GetFileResponse>
@@ -7053,6 +7110,75 @@ namespace Norbix.Sdk.Types.Api;
         public virtual PaginatedResponse<FileResourceRefDto>? List { get; set; }
         public virtual IList<string>? Folders { get; set; }
         public virtual IList<PublicFolderDto>? PublicFolders { get; set; }
+    }
+
+    [NorbixRoute("/{version}/files/import", "POST")]
+    public partial class ImportFileFromLink
+        : CodeMashRequestBase, INorbixRequest<ImportFileFromLinkResponse>
+    {
+        ///<summary>
+        ///The files integration id to store into, from get_files_integrations.
+        ///</summary>
+        public virtual string FilesIntegrationId { get; set; }
+
+        ///<summary>
+        ///The public https link of the file. Signed links are fine; their query is never shown or logged.
+        ///</summary>
+        public virtual string Url { get; set; }
+
+        ///<summary>
+        ///Where the file goes, folders included, e.g. marketing/launch/scene-1.mp4.
+        ///</summary>
+        public virtual string Path { get; set; }
+
+        ///<summary>
+        ///Optional. The name people see; the last part of Path when absent.
+        ///</summary>
+        public virtual string? FileName { get; set; }
+    }
+
+    public partial class ImportFileFromLinkResponse
+        : ResponseBase
+    {
+        public virtual string? Path { get; set; }
+        public virtual string? FileName { get; set; }
+        public virtual long? SizeBytes { get; set; }
+        public virtual string? ContentType { get; set; }
+        public virtual bool? Verified { get; set; }
+    }
+
+    [NorbixRoute("/{version}/files/upload-link", "POST")]
+    public partial class RequestFileUploadLink
+        : CodeMashRequestBase, INorbixRequest<RequestFileUploadLinkResponse>
+    {
+        ///<summary>
+        ///The files integration id to store into, from get_files_integrations.
+        ///</summary>
+        public virtual string FilesIntegrationId { get; set; }
+
+        ///<summary>
+        ///Where the file goes, folders included, e.g. marketing/launch/cover.png.
+        ///</summary>
+        public virtual string Path { get; set; }
+
+        ///<summary>
+        ///The file's media type, e.g. image/png or video/mp4. Send the same value as the PUT's Content-Type header.
+        ///</summary>
+        public virtual string FileContentType { get; set; }
+
+        ///<summary>
+        ///Optional. How long the link works, in seconds (default 15 minutes).
+        ///</summary>
+        public virtual int? ExpirationSeconds { get; set; }
+    }
+
+    public partial class RequestFileUploadLinkResponse
+        : ResponseBase
+    {
+        public virtual string? UploadUrl { get; set; }
+        public virtual string? Method { get; set; }
+        public virtual string? ContentType { get; set; }
+        public virtual string? Next { get; set; }
     }
 
     [NorbixRoute("/{version}/files/item/private", "POST")]

@@ -1,7 +1,7 @@
 ﻿{
   Target: Api,
   Group: files,
-  Count: 20,
+  Count: 24,
   Endpoints: [
     {
       Target: Api,
@@ -288,6 +288,48 @@
     {
       Target: Api,
       Group: files,
+      MethodName: ImportFileFromUrlAsync,
+      RequestType: ImportFileFromUrlRequest,
+      HttpMethod: POST,
+      Path: /{version}/files/{filesIntegrationId}/import,
+      PathParams: [
+        filesIntegrationId
+      ],
+      IsAccountScoped: false,
+      IsUnauthenticated: false,
+      Sent: {
+        Method: POST,
+        Path: /v2/files/{guid}/import,
+        Headers: {
+          Authorization: Bearer test-bearer,
+          Content-Type: application/json; charset=utf-8,
+          norbix-account-id: test-account,
+          norbix-project-id: test-project
+        },
+        Body: {
+          url: https://example.test/url,
+          path: test-path,
+          fileName: test-fileName,
+          ownerUserId: Guid_1,
+          reassignOwner: true,
+          env: test-env
+        }
+      },
+      ResponseType: ImportFileFromUrlResponse,
+      Response: {
+        Path: test-path,
+        FileName: test-fileName,
+        SizeBytes: 42,
+        ContentType: test-contentType,
+        Verified: true,
+        ResponseStatus: {
+          IsSuccess: true
+        }
+      }
+    },
+    {
+      Target: Api,
+      Group: files,
       MethodName: ListFilesAsync,
       RequestType: ListFilesRequest,
       HttpMethod: GET,
@@ -491,6 +533,38 @@
     {
       Target: Api,
       Group: files,
+      MethodName: CommitFileUploadLinkAsync,
+      RequestType: CommitFileUploadLink,
+      HttpMethod: POST,
+      Path: /{version}/files/upload-link/commit,
+      IsAccountScoped: false,
+      IsUnauthenticated: false,
+      Sent: {
+        Method: POST,
+        Path: /v2/files/upload-link/commit,
+        Headers: {
+          Authorization: Bearer test-bearer,
+          Content-Type: application/json; charset=utf-8,
+          norbix-account-id: test-account,
+          norbix-project-id: test-project
+        },
+        Body: {
+          filesIntegrationId: Guid_1,
+          path: test-path,
+          fileName: test-fileName,
+          env: test-env
+        }
+      },
+      ResponseType: EmptyResponse,
+      Response: {
+        ResponseStatus: {
+          IsSuccess: true
+        }
+      }
+    },
+    {
+      Target: Api,
+      Group: files,
       MethodName: GetFileAsync,
       RequestType: GetFile,
       HttpMethod: GET,
@@ -563,6 +637,81 @@
             Inherited: false
           }
         ],
+        ResponseStatus: {
+          IsSuccess: true
+        }
+      }
+    },
+    {
+      Target: Api,
+      Group: files,
+      MethodName: ImportFileFromLinkAsync,
+      RequestType: ImportFileFromLink,
+      HttpMethod: POST,
+      Path: /{version}/files/import,
+      IsAccountScoped: false,
+      IsUnauthenticated: false,
+      Sent: {
+        Method: POST,
+        Path: /v2/files/import,
+        Headers: {
+          Authorization: Bearer test-bearer,
+          Content-Type: application/json; charset=utf-8,
+          norbix-account-id: test-account,
+          norbix-project-id: test-project
+        },
+        Body: {
+          filesIntegrationId: Guid_1,
+          url: https://example.test/url,
+          path: test-path,
+          fileName: test-fileName,
+          env: test-env
+        }
+      },
+      ResponseType: ImportFileFromLinkResponse,
+      Response: {
+        Path: test-path,
+        FileName: test-fileName,
+        SizeBytes: 42,
+        ContentType: test-contentType,
+        Verified: true,
+        ResponseStatus: {
+          IsSuccess: true
+        }
+      }
+    },
+    {
+      Target: Api,
+      Group: files,
+      MethodName: RequestFileUploadLinkAsync,
+      RequestType: RequestFileUploadLink,
+      HttpMethod: POST,
+      Path: /{version}/files/upload-link,
+      IsAccountScoped: false,
+      IsUnauthenticated: false,
+      Sent: {
+        Method: POST,
+        Path: /v2/files/upload-link,
+        Headers: {
+          Authorization: Bearer test-bearer,
+          Content-Type: application/json; charset=utf-8,
+          norbix-account-id: test-account,
+          norbix-project-id: test-project
+        },
+        Body: {
+          filesIntegrationId: Guid_1,
+          path: test-path,
+          fileContentType: test-fileContentType,
+          expirationSeconds: 1.0,
+          env: test-env
+        }
+      },
+      ResponseType: RequestFileUploadLinkResponse,
+      Response: {
+        UploadUrl: https://example.test/uploadUrl,
+        Method: test-method,
+        ContentType: test-contentType,
+        Next: test-next,
         ResponseStatus: {
           IsSuccess: true
         }
