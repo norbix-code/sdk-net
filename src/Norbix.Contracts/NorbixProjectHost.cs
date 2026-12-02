@@ -111,7 +111,7 @@ public static class NorbixProjectHost
     ///   <item><description>any other address (staging, localhost, a plain own
     ///   domain, <c>http://</c>) is used as given for both.</description></item>
     /// </list>
-    /// The social sign-in link is built on <c>Shared</c>. With a project id
+    /// API calls and the social sign-in link are built on <c>Project</c>. With a project id
     /// that is not a Norbix id, <c>Project</c> is <c>Shared</c>. Scheme, port
     /// and path are kept as given (no trailing slash is added). Never throws.
     /// </summary>
