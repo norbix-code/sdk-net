@@ -126,34 +126,78 @@ The swap happens only when the call sent the client's own `BearerToken`. A call 
 
 ### Social sign-in
 
-Project users can sign in with Google, Apple, Microsoft, GitHub, Facebook, X or Okta. The project's enabled providers are in the public config (`GetPublicProjectConfigAsync` → `Auth.SocialSignIn`: `Provider`, `DisplayName`, `StartPath`).
+Project users can sign in with Google, Apple, Microsoft, GitHub, Facebook, X or Okta. The project's enabled providers are in the public config (`GetPublicProjectConfigAsync` → `Auth.SocialSignIn`: `Provider`, `DisplayName`, `StartPath`, `StartUrl`, `CallbackUrl`).
+
+How it runs: the browser goes to the **start URL** on the project's own API host (`https://pr-<32 hex>.api.norbix.ai/v3/membership/auth/social/<provider>?projectId=…`), the gateway sends it to the provider, the provider sends it back to the gateway's callback, and the gateway sends it to **your return page** with `?code=…&provider=…` (or `?error=…`). Your server trades the code for a token with one call. The code lasts 2 minutes and works once.
+
+#### Web app with a server (ASP.NET Core, MVC, Razor Pages)
+
+The pair `BeginSocialSignIn` / `CompleteSocialSignInAsync` does the whole job with PKCE:
 
 ```csharp
-// 1. PKCE: keep the verifier (memory on a device, the session on a server); only the challenge travels.
-var pkce = NorbixPkce.Create();
-// Send the browser (on a phone: the system browser) to the start URL. Not a call: it redirects.
-var url = client.SocialSignInUrl("google", returnUrl: "https://app.example.com/oauth/callback",
-    codeChallenge: pkce.CodeChallenge);
+// Needs builder.Services.AddSession() / app.UseSession(); NorbixApiClient comes from AddNorbixApi.
+// GET /login/google — send the browser to the start URL, keep the verifier in the session.
+app.MapGet("/login/{provider}", (string provider, HttpContext http, NorbixApiClient norbix) =>
+{
+    var start = norbix.BeginSocialSignIn(provider, returnUrl: "https://app.example.com/oauth/callback");
+    http.Session.SetString("norbix_pkce", start.CodeVerifier);   // server-side; never in a URL
+    return Results.Redirect(start.Url);
+});
 
-// 2. The return page gets ?code=…&provider=google (or ?error=…). Trade the code within 2 minutes:
-var token = await client.Membership.ExchangeSocialSignInCodeAsync(
-    new ExchangeSocialSignInCodeRequest { Provider = "google", Code = code, CodeVerifier = pkce.CodeVerifier });
-var asUser = client.WithBearerToken(token!.BearerToken); // 14 days, no refresh token
+// GET /oauth/callback — the return page: trade the code.
+app.MapGet("/oauth/callback", async (HttpContext http, NorbixApiClient norbix) =>
+{
+    var verifier = http.Session.GetString("norbix_pkce");
+    http.Session.Remove("norbix_pkce");
+    var result = await norbix.CompleteSocialSignInAsync(http.Request.QueryString.Value ?? "", verifier);
+    if (result.Error is not null) return Results.Redirect("/login?error=" + Uri.EscapeDataString(result.Error));
+    // result.Token: BearerToken (14 days, no refresh token), UserId, DisplayName, ExpiresAt.
+    // Put it in your own session or an HttpOnly cookie; call Norbix as the user with norbix.WithBearerToken(...).
+    return Results.Redirect("/");
+});
+```
 
-// Link another provider to the signed-in user (for yourself only):
+- `BeginSocialSignIn(provider, mode, returnUrl)` → `{ Url, CodeVerifier }`. The URL carries the project id, a non-PROD env (`WithEnv`), `mode`, `returnUrl` and the PKCE `codeChallenge`.
+- `CompleteSocialSignInAsync(returnUrlOrQuery, codeVerifier, provider?)` reads `code`, `provider`, `intent`, `error` from the return URL (or only its query) and gives a `NorbixSocialSignInResult` with exactly one of: `Token` (signed in), `Error` (no call made), or `LinkCode` (an `intent=link` return; no call made — finish it with `LinkIdentityAsync`, below). No code and no error is `Error = "no_code"`. A refused exchange throws `NorbixException` (codes below).
+- `returnUrl` must be absolute `https` (`http` only on `localhost`) and its origin must be in the project's allowed origins (CORS) or be the project's hosted Admin Portal. Without `returnUrl` the gateway uses the OAuth mode's **Callback URL** (set per integration in Cloud). A refused `returnUrl` sends the browser to the mode's failure page with `error=return_url_not_allowed`.
+- Keep the verifier on the server (the session). The start is also tied to the browser by a short `HttpOnly` cookie, so the return must come back in the same browser.
+- The building blocks are still public: `SocialSignInUrl(provider, mode, returnUrl, codeChallenge)`, `NorbixPkce.Create()` (`{ CodeVerifier, CodeChallenge }`, S256) and `Membership.ExchangeSocialSignInCodeAsync`. `NorbixSocialSignInReturn.Parse(url)` only reads a return URL.
+- A plain link works too: `StartUrl` from the public config plus `&returnUrl=…` (no PKCE). Then call `CompleteSocialSignInAsync(query, codeVerifier: null)`: a code started without a challenge must be exchanged without a verifier.
+- The exchange sends no `Authorization` header, even when the client has a key or a JWT: the gateway refuses an old token on any route, and the exchange is how a user signs in again.
+
+#### The redirect URI to register at the provider
+
+Register the gateway's callback, not your return page, in the provider's console (Google: "Authorized redirect URIs"; Apple: the Services ID "Return URLs", plus the project host under "Domains and Subdomains"):
+
+```
+https://pr-<32 hex>.api.norbix.ai/v3/membership/auth/social/<provider>/callback/<projectId>/<ENV>
+```
+
+One per environment that signs users in (`PROD`, `TEST`, …). Read it, ready to copy, from Cloud (each integration), from the Hub (`GetMembershipIntegrationAsync` → `Item.CallbackUrl`, `MembershipIntegrationDto.CallbackUrl`) or from the public config (`Auth.SocialSignIn[].CallbackUrl`). An environment with no integration of its own uses the PROD one, so the PROD OAuth client must also register that environment's URI.
+
+#### Errors
+
+On the return page (`error=`): `access_denied` (or another provider error), `email_in_use`, `invite_only`, `user_blocked`, `state_mismatch` (the return came back in another browser, or the cookie was lost), `return_url_not_allowed`, `provider_not_available`, `integration_not_configured`, `provider_error`, `account_not_ready`, `no_users_database`, `sign_in_refused`, `no_code`.
+
+At the start (JSON, the browser shows it): `CM-ERRORS-MEMBERSHIP-050` (the mode does not exist), `-052` (`returnUrl` refused and the mode has no failure page), `-059` (the challenge is not a 43-character S256).
+
+From the exchange (`NorbixException`): `CM-ERRORS-MEMBERSHIP-051` (code used, expired or unknown), `-058` (PKCE: `context.Reason` `verifier_missing`, `verifier_wrong` or `challenge_missing`; the code is used up — start again). From the link: `-055` (409, the provider account belongs to another user), `-056` (403, not yourself).
+
+#### Link another provider to the signed-in user
+
+```csharp
 var linkPkce = NorbixPkce.Create();
 var start = await asUser.Membership.StartLinkIdentityAsync(new StartLinkIdentityRequest
     { UserId = "usr_…", Provider = "github", ReturnUrl = "https://app.example.com/settings", CodeChallenge = linkPkce.CodeChallenge });
-// send the browser to start.AuthorizeUrl; it comes back with ?intent=link&code=…
+// send the browser to start.AuthorizeUrl; it comes back with ?code=…&provider=github&intent=link
+var back = await asUser.CompleteSocialSignInAsync(returnUrl, linkPkce.CodeVerifier); // back.LinkCode, no call
 await asUser.Membership.LinkIdentityAsync(
-    new LinkIdentityRequest { UserId = "usr_…", Code = linkCode, CodeVerifier = linkPkce.CodeVerifier });
+    new LinkIdentityRequest { UserId = "usr_…", Code = back.LinkCode!, CodeVerifier = linkPkce.CodeVerifier });
 ```
 
-- `SocialSignInUrl(provider, mode, returnUrl)` puts the project id and a non-PROD env (`WithEnv`) in the query, because a navigation sends no headers. `returnUrl` must be absolute https (http only on localhost) with an allowed origin; without it the mode's pages are used.
-- The start and the provider callback have no `…Async` method: they are browser navigations.
-- `ExchangeSocialSignInCodeAsync` sends no `Authorization` header, even when the client has a key or a JWT: the gateway refuses an old token on any route, and the exchange is how a user signs in again.
-- PKCE (S256) is optional but strongly recommended: `NorbixPkce.Create()` gives `{ CodeVerifier, CodeChallenge }` (32 random bytes, base64url). A code started with a challenge needs its verifier; a verifier for a code started without one is refused too.
-- Refusals: `CM-ERRORS-MEMBERSHIP-051` (code used, expired or unknown), `-055` (409, the provider account belongs to another user), `-056` (403, not yourself), `-058` (PKCE: `context.Reason` `verifier_missing`, `verifier_wrong` or `challenge_missing`; the code is used up — "start again"), `-059` (the challenge is not a 43-character S256). A refused `returnUrl` sends the browser to the mode's failure page with `error=return_url_not_allowed`.
+#### Native apps
+
+This SDK is for servers. An iOS, Android, React Native or Flutter app signs in with its own Norbix mobile SDK, in the system browser auth session, with an OAuth mode whose Callback URL is the app's own URL (`mode=ios`) — not with `returnUrl`, which must be https.
 
 ### E-mail address verification
 
@@ -354,12 +398,12 @@ What changes:
 
 - API calls — data, files, membership, login (`/auth`), notifications, payments, code, logs, echo — go to the project host. The host carries **no region label**, whatever the region is: the project's DNS record already points at its region.
 - `WithScope(otherProjectId)` gives a client on the other project's host. The host is computed per request, so it always names the same project as the `norbix-project-id` header.
+- The social sign-in link from `SocialSignInUrl(...)` / `BeginSocialSignIn(...)` starts on the project host too: the gateway runs the start and its callback there. (Before 2026-12, it was on the shared host, whose region gate refused a project of another region with `CM-ERRORS-PROJECTS-040`.)
 
 What does not change:
 
 - The `norbix-project-id` header is still sent, and `nb-region` too when a region is set.
 - Hub calls (`Norbix.Hub`) stay on `https://hub.norbix.ai`, `https://<region>.hub.norbix.ai` with a region, or your own `HubBaseUrl`.
-- The link from `SocialSignInUrl(...)` stays on the shared API host (`https://api.norbix.ai`, `https://<region>.api.norbix.ai`, or the template without the label — `https://api.example.com`): the browser comes back to that host after the provider.
 - A project id that is not a Norbix id (`p1`, `proj_123`) keeps the shared host.
 
 **Firewalls:** if outgoing traffic is restricted by host name, allow `*.api.norbix.ai` (not only `api.norbix.ai`).
