@@ -564,10 +564,13 @@ internal sealed class HttpTransport : INorbixTransport, IDisposable
         string path,
         IEnumerable<KeyValuePair<string, string?>> query)
     {
-        // A link the browser navigates to stays on the shared host, never the
-        // project's own: the gateway's sign-in callback comes back to the shared
-        // host and its nonce cookie is host-only.
-        var baseUrl = ComposeBaseUrl(target, projectHost: false);
+        // A link the browser navigates to goes to the same host as the API
+        // calls: the project's own host when the address serves one. The
+        // gateway runs the social sign-in start and its callback there (one
+        // host, so its host-only cookie comes back). The shared host is one
+        // region and its region gate refuses a project of another region
+        // (CM-ERRORS-PROJECTS-040) before the start runs.
+        var baseUrl = ComposeBaseUrl(target, projectHost: true);
         var version = target == NorbixTarget.Api ? _options.ApiVersion : _options.HubVersion;
         var url = JoinUrl(baseUrl, path.Replace("{version}", Uri.EscapeDataString(version), StringComparison.Ordinal));
 

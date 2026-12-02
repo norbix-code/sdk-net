@@ -8,9 +8,9 @@ namespace Norbix.Sdk.Tests;
 /// The project's own API host: wherever the API address serves one (the
 /// default or a written-out norbix.ai address, a <c>{projectHostLabel}</c>
 /// template, a pasted project host) every API call goes to the project's host,
-/// built from the project id with no call. Hub calls, the social sign-in link,
-/// a project id that is not a Norbix id and any other address keep the shared
-/// host. Design and test vectors: devops docs/tasks/clients-project-host.md
+/// built from the project id with no call; so does the social sign-in link
+/// (support case sup_5mQE). Hub calls, a project id that is not a Norbix id and
+/// any other address keep the shared host. Design and test vectors: devops docs/tasks/clients-project-host.md
 /// (rounds 1 and 2).
 /// </summary>
 [TestFixture]
@@ -195,15 +195,15 @@ public sealed class ProjectHostTests
     }
 
     [Test]
-    public void The_social_sign_in_link_stays_on_the_shared_host()
+    public void The_social_sign_in_link_starts_on_the_project_host()
     {
-        // The gateway's callback comes back to the shared host and its nonce
-        // cookie is host-only.
+        // The gateway runs the start and its callback on the project host; the
+        // shared host's region gate would refuse a project of another region.
         using var fixture = NorbixTestFixture.Create(o => o.ProjectId = Virginia);
 
         Assert.That(
             fixture.Client.SocialSignInUrl("google"),
-            Is.EqualTo("https://api.norbix.ai/v2/membership/auth/social/google?projectId=" + Virginia));
+            Is.EqualTo(VirginiaHost + "/v2/membership/auth/social/google?projectId=" + Virginia));
     }
 
     // ── With a region ───────────────────────────────────────────────────────
@@ -260,8 +260,10 @@ public sealed class ProjectHostTests
     }
 
     [Test]
-    public void The_social_sign_in_link_uses_the_regional_shared_host()
+    public void The_social_sign_in_link_of_a_regional_project_starts_on_its_project_host()
     {
+        // The case of sup_5mQE: a Frankfurt project. The link carries no region
+        // label and no header; the project host's DNS record names the region.
         using var fixture = NorbixTestFixture.Create(o =>
         {
             o.ProjectId = Germany;
@@ -270,7 +272,7 @@ public sealed class ProjectHostTests
 
         Assert.That(
             fixture.Client.SocialSignInUrl("google"),
-            Does.StartWith("https://nb-eu-germany.api.norbix.ai/v2/membership/auth/social/google?"));
+            Is.EqualTo(GermanyHost + "/v2/membership/auth/social/google?projectId=" + Germany));
     }
 
     // ── Another address is used as given ─────────────────────────────────────
@@ -391,7 +393,7 @@ public sealed class ProjectHostTests
         Assert.That(fixture.LastRequest!.Headers["norbix-project-id"], Is.EqualTo(Germany));
         Assert.That(
             fixture.Client.SocialSignInUrl("google"),
-            Does.StartWith("https://nb-eu-germany.api.norbix.ai/v2/membership/auth/social/google?"));
+            Does.StartWith(GermanyHost + "/v2/membership/auth/social/google?"));
     }
 
     [Test]
@@ -435,7 +437,7 @@ public sealed class ProjectHostTests
 
         Assert.That(
             germany.SocialSignInUrl("google"),
-            Does.StartWith("https://api.customer.com/v2/membership/auth/social/google?"));
+            Does.StartWith("https://pr-184336d00e2141c3be5138e8dcf52e81.api.customer.com/v2/membership/auth/social/google?projectId=" + Germany));
     }
 
     [Test]
@@ -486,7 +488,7 @@ public sealed class ProjectHostTests
         Assert.That(fixture.LastRequest!.Headers["norbix-project-id"], Is.EqualTo(Germany));
         Assert.That(
             fixture.Client.SocialSignInUrl("google"),
-            Does.StartWith("https://api.customer.com/v2/membership/auth/social/google?"));
+            Does.StartWith("https://pr-184336d00e2141c3be5138e8dcf52e81.api.customer.com/v2/membership/auth/social/google?"));
     }
 
     // ── The helper ──────────────────────────────────────────────────────────
