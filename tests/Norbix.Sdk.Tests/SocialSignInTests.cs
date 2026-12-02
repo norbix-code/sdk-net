@@ -220,4 +220,130 @@ public sealed class SocialSignInTests
         Assert.That(sent.Path, Is.EqualTo("/v2/membership/auth/usr_1/link-identity"));
         Assert.That(BodyJson(sent), Is.EqualTo("{\"code\":\"link-code\",\"codeVerifier\":\"" + Verifier + "\"}"));
     }
+
+    // ── The server-side pair: BeginSocialSignIn / CompleteSocialSignInAsync ──
+
+    [Test]
+    public void BeginSocialSignIn_gives_the_start_url_with_the_challenge_of_its_verifier()
+    {
+        using var fixture = NorbixTestFixture.Create(o => o.ApiBaseUrl = "https://api.test");
+
+        var start = fixture.Client.BeginSocialSignIn("google", returnUrl: "https://app.test/cb");
+
+        Assert.That(start.CodeVerifier, Does.Match("^[A-Za-z0-9_-]{43}$"));
+        Assert.That(start.Url, Is.EqualTo(
+            "https://api.test/v2/membership/auth/social/google?projectId=test-project"
+            + "&returnUrl=https%3A%2F%2Fapp.test%2Fcb&codeChallenge=" + NorbixPkce.ChallengeOf(start.CodeVerifier)));
+        Assert.That(start.Url, Does.Not.Contain(start.CodeVerifier));
+        Assert.That(fixture.RecordedRequests, Is.Empty);
+    }
+
+    [Test]
+    public void BeginSocialSignIn_with_a_mode_for_a_native_app()
+    {
+        using var fixture = NorbixTestFixture.Create(o =>
+        {
+            o.ApiBaseUrl = "https://api.test";
+            o.Env = "TEST";
+        });
+
+        var start = fixture.Client.BeginSocialSignIn("apple", mode: "ios");
+
+        Assert.That(start.Url, Does.StartWith(
+            "https://api.test/v2/membership/auth/social/apple?projectId=test-project&env=TEST&mode=ios&codeChallenge="));
+    }
+
+    [Test]
+    public async Task CompleteSocialSignIn_exchanges_the_code_of_a_return_url_with_the_verifier()
+    {
+        using var fixture = NorbixTestFixture.Create(o => o.BearerToken = "old.jwt");
+        fixture.Respond("/membership/auth/social/google/exchange", new { bearerToken = "a.b.c", userId = "usr_1" });
+
+        var result = await fixture.Client.CompleteSocialSignInAsync(
+            "https://app.example.com/oauth/callback?code=one%2Dtime&provider=google#ignored", Verifier);
+
+        var sent = fixture.LastRequest!;
+        Assert.That(sent.Method, Is.EqualTo("POST"));
+        Assert.That(sent.Path, Is.EqualTo("/v2/membership/auth/social/google/exchange"));
+        Assert.That(BodyJson(sent), Is.EqualTo("{\"code\":\"one-time\",\"codeVerifier\":\"" + Verifier + "\"}"));
+        Assert.That(sent.Headers.ContainsKey("Authorization"), Is.False);
+        Assert.That(result.IsSignedIn, Is.True);
+        Assert.That(result.Provider, Is.EqualTo("google"));
+        Assert.That(result.Token!.BearerToken, Is.EqualTo("a.b.c"));
+        Assert.That(result.LinkCode, Is.Null);
+        Assert.That(result.Error, Is.Null);
+    }
+
+    [Test]
+    public async Task CompleteSocialSignIn_with_a_bare_query_and_no_verifier_sends_none()
+    {
+        using var fixture = NorbixTestFixture.Create();
+        fixture.Respond("/membership/auth/social/github/exchange", new { bearerToken = "a.b.c" });
+
+        var result = await fixture.Client.CompleteSocialSignInAsync("code=c1&provider=github", codeVerifier: null);
+
+        Assert.That(BodyJson(fixture.LastRequest), Is.EqualTo("""{"code":"c1"}"""));
+        Assert.That(result.IsSignedIn, Is.True);
+    }
+
+    [Test]
+    public async Task CompleteSocialSignIn_uses_the_given_provider_when_the_return_has_none()
+    {
+        using var fixture = NorbixTestFixture.Create();
+        fixture.Respond("/membership/auth/social/okta/exchange", new { bearerToken = "a.b.c" });
+
+        var result = await fixture.Client.CompleteSocialSignInAsync("?code=c1", Verifier, provider: "okta");
+
+        Assert.That(fixture.LastRequest!.Path, Is.EqualTo("/v2/membership/auth/social/okta/exchange"));
+        Assert.That(result.Provider, Is.EqualTo("okta"));
+    }
+
+    [Test]
+    public void CompleteSocialSignIn_with_no_provider_anywhere_throws_before_a_call()
+    {
+        using var fixture = NorbixTestFixture.Create();
+
+        Assert.ThrowsAsync<ArgumentException>(() => fixture.Client.CompleteSocialSignInAsync("?code=c1", Verifier));
+        Assert.That(fixture.RecordedRequests, Is.Empty);
+    }
+
+    [TestCase("https://app.test/cb?error=state_mismatch", "state_mismatch")]
+    [TestCase("?error=access_denied&provider=google", "access_denied")]
+    [TestCase("https://app.test/cb?provider=google", "no_code")]
+    [TestCase("https://app.test/cb", "no_code")]
+    [TestCase("", "no_code")]
+    public async Task CompleteSocialSignIn_returns_the_error_without_a_call(string back, string error)
+    {
+        using var fixture = NorbixTestFixture.Create();
+
+        var result = await fixture.Client.CompleteSocialSignInAsync(back, Verifier);
+
+        Assert.That(result.Error, Is.EqualTo(error));
+        Assert.That(result.IsSignedIn, Is.False);
+        Assert.That(result.LinkCode, Is.Null);
+        Assert.That(fixture.RecordedRequests, Is.Empty);
+    }
+
+    [Test]
+    public async Task CompleteSocialSignIn_of_a_link_return_gives_the_link_code_without_a_call()
+    {
+        using var fixture = NorbixTestFixture.Create();
+
+        var result = await fixture.Client.CompleteSocialSignInAsync(
+            "https://app.test/settings?code=link-code&provider=github&intent=link", Verifier);
+
+        Assert.That(result.LinkCode, Is.EqualTo("link-code"));
+        Assert.That(result.Provider, Is.EqualTo("github"));
+        Assert.That(result.IsSignedIn, Is.False);
+        Assert.That(result.Error, Is.Null);
+        Assert.That(fixture.RecordedRequests, Is.Empty);
+    }
+
+    [Test]
+    public void SocialSignInReturn_Parse_decodes_and_ignores_unknown_and_empty_values()
+    {
+        var back = NorbixSocialSignInReturn.Parse("?code=a%2Bb+c&provider=&x=1&intent=link");
+
+        Assert.That(back, Is.EqualTo(new NorbixSocialSignInReturn("a+b c", null, true, null)));
+    }
 }
