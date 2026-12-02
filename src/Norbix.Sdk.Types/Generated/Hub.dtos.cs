@@ -1934,6 +1934,8 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual string Provider { get; set; }
         public virtual string DisplayName { get; set; }
         public virtual string StartPath { get; set; }
+        public virtual string? StartUrl { get; set; }
+        public virtual string? CallbackUrl { get; set; }
     }
 
     [DataContract]
@@ -8399,6 +8401,7 @@ namespace Norbix.Sdk.Types.Hub;
         : IntegrationDto
     {
         public virtual MembershipProvider Provider { get; set; }
+        public virtual string? CallbackUrl { get; set; }
     }
 
     public partial class MembershipIntegrationListProjection
