@@ -147,9 +147,18 @@ public sealed record NorbixSocialSignInReturn(string? Code, string? Provider, bo
         var text = returnUrlOrQuery ?? string.Empty;
         var hash = text.IndexOf('#');
         if (hash >= 0) text = text[..hash];
-        var q = text.IndexOf('?');
-        if (q >= 0) text = text[(q + 1)..];
-        else if (text.Contains("://", StringComparison.Ordinal)) text = string.Empty;
+        // A URL (scheme:// or a path) has its query after the first '?'; a
+        // leading '?' starts a bare query; anything else is the query itself
+        // (it may hold "://" in a value such as next=https://…).
+        if (text.StartsWith('?'))
+        {
+            text = text[1..];
+        }
+        else if (text.StartsWith('/') || UrlStart.IsMatch(text))
+        {
+            var q = text.IndexOf('?');
+            text = q >= 0 ? text[(q + 1)..] : string.Empty;
+        }
 
         string? code = null, provider = null, intent = null, error = null;
         foreach (var pair in text.Split('&', StringSplitOptions.RemoveEmptyEntries))
@@ -170,4 +179,7 @@ public sealed record NorbixSocialSignInReturn(string? Code, string? Provider, bo
     }
 
     private static string Decode(string value) => Uri.UnescapeDataString(value.Replace('+', ' '));
+
+    private static readonly System.Text.RegularExpressions.Regex UrlStart =
+        new("^[A-Za-z][A-Za-z0-9+.-]*://", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 }
