@@ -346,4 +346,28 @@ public sealed class SocialSignInTests
 
         Assert.That(back, Is.EqualTo(new NorbixSocialSignInReturn("a+b c", null, true, null)));
     }
+
+    [TestCase("next=https://app.test/x&code=c1&provider=google")]
+    [TestCase("?next=https://app.test/x&code=c1&provider=google")]
+    [TestCase("https://app.test/cb?next=https://app.test/x&code=c1&provider=google")]
+    [TestCase("/cb?next=https%3A%2F%2Fapp.test%2Fx&code=c1&provider=google")]
+    public void SocialSignInReturn_Parse_reads_a_query_that_holds_a_url_value(string back)
+    {
+        Assert.That(
+            NorbixSocialSignInReturn.Parse(back),
+            Is.EqualTo(new NorbixSocialSignInReturn("c1", "google", false, null)));
+    }
+
+    [Test]
+    public async Task CompleteSocialSignIn_exchanges_the_code_of_a_bare_query_with_a_url_value()
+    {
+        using var fixture = NorbixTestFixture.Create();
+        fixture.Respond("/membership/auth/social/google/exchange", new { bearerToken = "a.b.c" });
+
+        var result = await fixture.Client.CompleteSocialSignInAsync(
+            "next=https://app.test/x&code=c1&provider=google", Verifier);
+
+        Assert.That(BodyJson(fixture.LastRequest), Is.EqualTo("{\"code\":\"c1\",\"codeVerifier\":\"" + Verifier + "\"}"));
+        Assert.That(result.IsSignedIn, Is.True);
+    }
 }
