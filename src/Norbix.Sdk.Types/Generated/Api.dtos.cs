@@ -2668,7 +2668,52 @@ namespace Norbix.Sdk.Types.Api;
     ///<summary>
     ///Membership
     ///</summary>
-    [NorbixRoute("/{version}/membership/auth/social/{Provider}/callback/{ProjectId}", "GET POST")]
+    [NorbixRoute("/{version}/membership/auth/social/{Provider}/id-token", "POST")]
+    [DataContract]
+    public partial class SignInWithSocialIdTokenRequest
+        : CodeMashRequestBase, INorbixRequest<SocialSignInTokenResponse>, INorbixOptionalAuth
+    {
+        ///<summary>
+        ///google, apple, microsoft, facebook or okta (GitHub and X have no ID token: use the browser sign-in).
+        ///</summary>
+        [DataMember]
+        public virtual string Provider { get; set; }
+
+        ///<summary>
+        ///The provider's ID token (a JWT) the app got from the provider's own sign-in on the phone. Its audience must be the integration's client id, a native client id (Google), the app bundle id or Services ID (Apple), or the app id (Facebook Limited Login).
+        ///</summary>
+        [DataMember]
+        public virtual string? IdToken { get; set; }
+
+        ///<summary>
+        ///Facebook on Android only: the Facebook access token, checked with Facebook (debug_token) instead of an ID token.
+        ///</summary>
+        [DataMember]
+        public virtual string? AccessToken { get; set; }
+
+        ///<summary>
+        ///The random nonce the app made before asking the provider. Required when the token carries a nonce (as is, or its SHA-256 hex — Apple).
+        ///</summary>
+        [DataMember]
+        public virtual string? RawNonce { get; set; }
+
+        ///<summary>
+        ///Apple only: the given name the app received on the user's first sign-in (Apple never puts it in the token).
+        ///</summary>
+        [DataMember]
+        public virtual string? GivenName { get; set; }
+
+        ///<summary>
+        ///Apple only: the family name the app received on the user's first sign-in.
+        ///</summary>
+        [DataMember]
+        public virtual string? FamilyName { get; set; }
+    }
+
+    ///<summary>
+    ///Membership
+    ///</summary>
+    [NorbixRoute("/{version}/membership/auth/social/{Provider}/callback/{ProjectId}/{Env}", "GET POST")]
     [DataContract]
     public partial class SocialSignInCallbackRequest
         : CodeMashRequestBase, INorbixRequest<SocialSignInStartResponse>, INorbixOptionalAuth
@@ -2730,9 +2775,6 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string Provider { get; set; }
 
         [DataMember]
-        public virtual string? Mode { get; set; }
-
-        [DataMember]
         public virtual string? ReturnUrl { get; set; }
 
         [DataMember]
@@ -2762,13 +2804,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string Provider { get; set; }
 
         ///<summary>
-        ///Name of the integration's OAuth mode (which app page to come back to). Default: the only mode, else the first by name.
-        ///</summary>
-        [DataMember]
-        public virtual string? Mode { get; set; }
-
-        ///<summary>
-        ///Optional app page to come back to (success and failure). Absolute https (http only on localhost), origin in the project's allowed origins or the project's own hosted Admin Portal. Wins over the mode's pages. Refused: the browser goes to the mode's failure page with error=return_url_not_allowed (JSON 052 when the mode has none).
+        ///The app page the user comes back to, with ?code=…&provider=… or ?error=…. Absolute https (http only on localhost) with its origin in the project's allowed origins, or exactly one of the project's app return addresses (e.g. myapp://auth/callback). Not sent: the environment's Admin Portal /oauth/callback (JSON 052 when there is no portal). Refused: the browser goes to the portal's /oauth/callback with error=return_url_not_allowed (JSON 052 without a portal).
         ///</summary>
         [DataMember]
         public virtual string? ReturnUrl { get; set; }
