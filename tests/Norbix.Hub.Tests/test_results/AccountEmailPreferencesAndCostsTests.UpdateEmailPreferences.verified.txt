@@ -1,0 +1,15 @@
+﻿{
+  Sent: {
+    Method: PUT,
+    Path: /v2/account/me/email-preferences,
+    Headers: {
+      Authorization: Bearer test-bearer,
+      Content-Type: application/json; charset=utf-8,
+      norbix-project-id: test-project
+    },
+    Body: {
+      newsAndOffers: false
+    }
+  },
+  NewsAndOffers: false
+}

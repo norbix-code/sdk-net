@@ -1,0 +1,17 @@
+﻿{
+  Sent: {
+    Method: GET,
+    Path: /v2/account/me/email-preferences,
+    Headers: {
+      Authorization: Bearer test-bearer,
+      norbix-project-id: test-project
+    }
+  },
+  Item: {
+    GettingStartedTips: true,
+    NewsAndOffers: false,
+    AlwaysSent: [
+      security
+    ]
+  }
+}

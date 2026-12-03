@@ -425,38 +425,6 @@
     {
       Target: Hub,
       Group: membership,
-      MethodName: UpdateAppReturnUrlsAsync,
-      RequestType: UpdateAppReturnUrls,
-      HttpMethod: PUT,
-      Path: /{version}/membership/authentication/app-return-urls,
-      IsAccountScoped: false,
-      IsUnauthenticated: false,
-      Sent: {
-        Method: PUT,
-        Path: /v2/membership/authentication/app-return-urls,
-        Headers: {
-          Authorization: Bearer test-bearer,
-          Content-Type: application/json; charset=utf-8,
-          norbix-account-id: test-account,
-          norbix-project-id: test-project
-        },
-        Body: {
-          urls: [
-            test-string
-          ],
-          env: test-env
-        }
-      },
-      ResponseType: EmptyResponse,
-      Response: {
-        ResponseStatus: {
-          IsSuccess: true
-        }
-      }
-    },
-    {
-      Target: Hub,
-      Group: membership,
       MethodName: GetAuthenticationSettingsAsync,
       RequestType: GetAuthenticationSettings,
       HttpMethod: GET,
@@ -486,6 +454,38 @@
             test-string
           ]
         },
+        ResponseStatus: {
+          IsSuccess: true
+        }
+      }
+    },
+    {
+      Target: Hub,
+      Group: membership,
+      MethodName: UpdateAppReturnUrlsAsync,
+      RequestType: UpdateAppReturnUrls,
+      HttpMethod: PUT,
+      Path: /{version}/membership/authentication/app-return-urls,
+      IsAccountScoped: false,
+      IsUnauthenticated: false,
+      Sent: {
+        Method: PUT,
+        Path: /v2/membership/authentication/app-return-urls,
+        Headers: {
+          Authorization: Bearer test-bearer,
+          Content-Type: application/json; charset=utf-8,
+          norbix-account-id: test-account,
+          norbix-project-id: test-project
+        },
+        Body: {
+          urls: [
+            test-string
+          ],
+          env: test-env
+        }
+      },
+      ResponseType: EmptyResponse,
+      Response: {
         ResponseStatus: {
           IsSuccess: true
         }

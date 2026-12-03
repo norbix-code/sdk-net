@@ -145,6 +145,11 @@ the gateway writes them.
 the user it belongs to. Narrow it with `UserId`, `DeviceKey` (the provider
 token) or `Platform` (`ios`, `android`, `chrome`, `safari`, `expo`); a word
 outside that list is refused rather than answered with an empty page.
+`IntegrationId` (a push integration id) keeps only the devices that
+integration can send to: its platform (Apple APNs → iOS, Firebase → Android …)
+and its kind of token; the Fake integration takes every device. A device that
+does not fit the integration a send uses is refused with
+`CM-ERRORS-PUSH-020` (HTTP 400).
 
 Devices are stored inside their user, so a page is a page of **users** and
 carries every matching device those users hold. Follow `HasMore` rather than

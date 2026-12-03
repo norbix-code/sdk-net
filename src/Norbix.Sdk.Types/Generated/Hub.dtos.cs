@@ -1067,6 +1067,19 @@ namespace Norbix.Sdk.Types.Hub;
     }
 
     [DataContract]
+    public partial class AccountEmailPreferencesDto
+    {
+        [DataMember]
+        public virtual bool GettingStartedTips { get; set; }
+
+        [DataMember]
+        public virtual bool NewsAndOffers { get; set; }
+
+        [DataMember]
+        public virtual List<string> AlwaysSent { get; set; } = [];
+    }
+
+    [DataContract]
     public partial class AccountOwnerDto
     {
         [DataMember]
@@ -2127,6 +2140,137 @@ namespace Norbix.Sdk.Types.Hub;
     }
 
     [DataContract]
+    public partial class CostsAddOnDto
+    {
+        [DataMember]
+        public virtual string Code { get; set; }
+
+        [DataMember]
+        public virtual string Name { get; set; }
+
+        [DataMember]
+        public virtual int Quantity { get; set; }
+    }
+
+    [DataContract]
+    public partial class CostsChargeDto
+    {
+        [DataMember]
+        public virtual string Name { get; set; }
+
+        [DataMember]
+        public virtual string? ClusterId { get; set; }
+
+        [DataMember]
+        public virtual long Cents { get; set; }
+    }
+
+    [DataContract]
+    public partial class CostsClusterDto
+    {
+        [DataMember]
+        public virtual string Id { get; set; }
+
+        [DataMember]
+        public virtual string DisplayName { get; set; }
+
+        [DataMember]
+        public virtual CostsRegionRefDto Region { get; set; }
+
+        [DataMember]
+        public virtual string TierCode { get; set; }
+
+        [DataMember]
+        public virtual int DatabaseCount { get; set; }
+
+        [DataMember]
+        public virtual long? ThisMonthCents { get; set; }
+
+        [DataMember]
+        public virtual List<CostsDatabaseDto> Databases { get; set; } = [];
+    }
+
+    [DataContract]
+    public partial class CostsDatabaseDto
+    {
+        [DataMember]
+        public virtual string ProjectId { get; set; }
+
+        [DataMember]
+        public virtual string ProjectName { get; set; }
+
+        [DataMember]
+        public virtual string Env { get; set; }
+
+        [DataMember]
+        public virtual string IntegrationName { get; set; }
+    }
+
+    [DataContract]
+    public partial class CostsExtraUsageDto
+    {
+        [DataMember]
+        public virtual long TotalCents { get; set; }
+
+        [DataMember]
+        public virtual string? Waived { get; set; }
+
+        [DataMember]
+        public virtual List<CostsChargeDto> Lines { get; set; } = [];
+    }
+
+    [DataContract]
+    public partial class CostsPlanDto
+    {
+        [DataMember]
+        public virtual ManagedServiceBundle? Bundle { get; set; }
+
+        [DataMember]
+        public virtual SubscriptionBillingPeriod? BillingPeriod { get; set; }
+
+        [DataMember]
+        public virtual bool IsTrial { get; set; }
+
+        [DataMember]
+        public virtual DateTime? RenewsOn { get; set; }
+
+        [DataMember]
+        public virtual int EnabledProjects { get; set; }
+
+        [DataMember]
+        public virtual int ProjectCap { get; set; }
+
+        [DataMember]
+        public virtual int? IncludedRegions { get; set; }
+
+        [DataMember]
+        public virtual List<CostsRegionRefDto> Regions { get; set; } = [];
+    }
+
+    [DataContract]
+    public partial class CostsRegionDto
+    {
+        [DataMember]
+        public virtual CostsRegionRefDto Region { get; set; }
+
+        [DataMember]
+        public virtual int ProjectCount { get; set; }
+
+        [DataMember]
+        public virtual List<CostsClusterDto> Clusters { get; set; } = [];
+    }
+
+    [DataContract]
+    public partial class CostsRegionRefDto
+    {
+        [DataMember]
+        public virtual string Code { get; set; }
+
+        [DataMember]
+        public virtual string Name { get; set; }
+    }
+
+    [DataContract]
     public partial class CreateAiServiceUserResponse
         : ResponseBase
     {
@@ -2138,6 +2282,28 @@ namespace Norbix.Sdk.Types.Hub;
 
         [DataMember]
         public virtual string Key { get; set; }
+    }
+
+    [DataContract]
+    public partial class CurrentMonthCostsDto
+    {
+        [DataMember]
+        public virtual string Period { get; set; }
+
+        [DataMember]
+        public virtual CostsPlanDto Plan { get; set; }
+
+        [DataMember]
+        public virtual CostsExtraUsageDto? ExtraUsage { get; set; }
+
+        [DataMember]
+        public virtual List<CostsClusterDto> Clusters { get; set; } = [];
+
+        [DataMember]
+        public virtual List<CostsAddOnDto> AddOns { get; set; } = [];
+
+        [DataMember]
+        public virtual List<CostsRegionDto> OtherRegions { get; set; } = [];
     }
 
     [DataContract]
@@ -7627,6 +7793,7 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual DateTime? LastIntegrationTestAtUtc { get; set; }
         public virtual bool? LastIntegrationTestSucceeded { get; set; }
         public virtual IReadOnlyList<string> LastIntegrationTestErrors { get; set; }
+        public virtual List<IntegrationTestResultItemDto>? LastIntegrationTestSteps { get; set; }
         public virtual DateTime? HumanDeliveryConfirmedAtUtc { get; set; }
         public virtual bool RequiresHumanDeliveryConfirmation { get; set; }
     }
@@ -8099,6 +8266,9 @@ namespace Norbix.Sdk.Types.Hub;
 
         [DataMember]
         public virtual HashSet<RoleItemDto>? SystemRoleAttachments { get; set; }
+
+        [DataMember]
+        public virtual Dictionary<string, long>? SystemRoleAttachmentsRevisions { get; set; }
 
         [DataMember]
         public virtual AuthorizationDto? Authorization { get; set; }
@@ -10837,6 +11007,9 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual FunctionRefDto? FunctionRef { get; set; }
 
         [DataMember]
+        public virtual string? RunAsUserId { get; set; }
+
+        [DataMember]
         public virtual CodeInvocationType InvocationType { get; set; }
 
         [DataMember]
@@ -11314,6 +11487,21 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual string? Token { get; set; }
     }
 
+    ///<summary>
+    ///Get the account's current month costs: plan, extra usage, database clusters with their databases, add-ons, other regions.
+    ///</summary>
+    [NorbixRoute("/{version}/account/costs/current-month", "GET")]
+    public partial class GetAccountCurrentMonthCosts
+        : RequestBase, INorbixRequest<GetAccountCurrentMonthCostsResponse>
+    {
+    }
+
+    public partial class GetAccountCurrentMonthCostsResponse
+        : ResponseBase
+    {
+        public virtual CurrentMonthCostsDto? Item { get; set; }
+    }
+
     [NorbixRoute("/{version}/account/profile", "GET")]
     public partial class GetAccountProfile
         : RequestBase, INorbixRequest<GetAccountProfileResponse>
@@ -11589,6 +11777,9 @@ namespace Norbix.Sdk.Types.Hub;
 
         [DataMember]
         public virtual AuthenticateResponse? Auth { get; set; }
+
+        [DataMember]
+        public virtual Dictionary<string, string>? Meta { get; set; }
     }
 
     [NorbixRoute("/{version}/account/ai/service-users", "POST")]
@@ -11689,6 +11880,18 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual AuthDto? Item { get; set; }
     }
 
+    [NorbixRoute("/{version}/account/me/email-preferences", "GET")]
+    public partial class GetMyEmailPreferences
+        : RequestBase, INorbixRequest<MyEmailPreferencesResponse>
+    {
+    }
+
+    public partial class MyEmailPreferencesResponse
+        : ResponseBase
+    {
+        public virtual AccountEmailPreferencesDto? Item { get; set; }
+    }
+
     [NorbixRoute("/{version}/account/me/phone", "PUT")]
     [DataContract]
     public partial class UpdateMyAccountUserPhone
@@ -11699,6 +11902,24 @@ namespace Norbix.Sdk.Types.Hub;
         ///</summary>
         [DataMember]
         public virtual string? Phone { get; set; }
+    }
+
+    [NorbixRoute("/{version}/account/me/email-preferences", "PUT")]
+    [DataContract]
+    public partial class UpdateMyEmailPreferencesRequest
+        : RequestBase, INorbixRequest<MyEmailPreferencesResponse>
+    {
+        ///<summary>
+        ///"Getting started tips": the onboarding e-mails. Leave out to keep it as it is.
+        ///</summary>
+        [DataMember]
+        public virtual bool? GettingStartedTips { get; set; }
+
+        ///<summary>
+        ///"News and offers": product news and offers. Leave out to keep it as it is.
+        ///</summary>
+        [DataMember]
+        public virtual bool? NewsAndOffers { get; set; }
     }
 
     [DataContract]
@@ -17516,7 +17737,7 @@ namespace Norbix.Sdk.Types.Hub;
 
         public virtual string? DatabaseIntegrationId { get; set; }
         ///<summary>
-        ///The records to insert as a MongoDB extended-JSON array of documents.
+        ///The records to insert as a MongoDB extended-JSON array of documents. A sent _id that belongs to a soft-deleted record of the collection is refused with CM-ERRORS-DATABASE-071 (409): use a new id or leave _id out.
         ///</summary>
         public virtual string Documents { get; set; }
     }
@@ -17535,7 +17756,7 @@ namespace Norbix.Sdk.Types.Hub;
 
         public virtual string? DatabaseIntegrationId { get; set; }
         ///<summary>
-        ///The record to insert, as a MongoDB extended-JSON document string.
+        ///The record to insert, as a MongoDB extended-JSON document string. A sent _id that belongs to a soft-deleted record of the collection is refused with CM-ERRORS-DATABASE-071 (409): use a new id or leave _id out.
         ///</summary>
         public virtual string Document { get; set; }
     }
@@ -21152,19 +21373,6 @@ namespace Norbix.Sdk.Types.Hub;
     }
 
     ///<summary>
-    ///Replaces the app return addresses a social sign-in may come back to.
-    ///</summary>
-    [NorbixRoute("/{version}/membership/authentication/app-return-urls", "PUT")]
-    public partial class UpdateAppReturnUrls
-        : CodeMashRequestBase, INorbixRequest<EmptyResponse>
-    {
-        ///<summary>
-        ///The complete new list, e.g. ["myapp://auth/callback"]. Exact match; whatever is not in the list stops being allowed.
-        ///</summary>
-        public virtual List<string> Urls { get; set; } = [];
-    }
-
-    ///<summary>
     ///Gets the project's configured membership authentication sign-in flows.
     ///</summary>
     [NorbixRoute("/{version}/membership/authentication", "GET")]
@@ -21177,6 +21385,19 @@ namespace Norbix.Sdk.Types.Hub;
         : ResponseBase
     {
         public virtual MembershipAuthenticationViewDto? Result { get; set; }
+    }
+
+    ///<summary>
+    ///Replaces the app return addresses a social sign-in may come back to.
+    ///</summary>
+    [NorbixRoute("/{version}/membership/authentication/app-return-urls", "PUT")]
+    public partial class UpdateAppReturnUrls
+        : CodeMashRequestBase, INorbixRequest<EmptyResponse>
+    {
+        ///<summary>
+        ///The complete new list, e.g. ["myapp://auth/callback"]. Exact match; whatever is not in the list stops being allowed.
+        ///</summary>
+        public virtual List<string> Urls { get; set; } = [];
     }
 
     ///<summary>
@@ -23306,6 +23527,11 @@ namespace Norbix.Sdk.Types.Hub;
         ///Optional database integration id; omit to use the project's default.
         ///</summary>
         public virtual string? DatabaseIntegrationId { get; set; }
+
+        ///<summary>
+        ///Optional push integration id: only the devices this integration can send to — its platform (Apple APNs → iOS, Firebase → Android …) and its kind of token. The Fake integration takes every device.
+        ///</summary>
+        public virtual string? IntegrationId { get; set; }
     }
 
     public partial class GetPushDevicesResponse
