@@ -4,7 +4,8 @@
 namespace Norbix.Sdk.Types.Api;
 
 // Hand-written companion to Generated/Api.dtos.cs for the social sign-in code
-// exchange (POST /{version}/membership/auth/social/{Provider}/exchange).
+// exchange (POST /{version}/membership/auth/social/{Provider}/exchange) and the
+// native ID-token sign-in.
 //
 // The route has no [Authenticate] and the export marks it INorbixOptionalAuth,
 // so a client with a key or a JWT would attach it. The gateway still judges a
@@ -16,3 +17,8 @@ namespace Norbix.Sdk.Types.Api;
 // generator) sends it with no Authorization header.
 
 public partial class ExchangeSocialSignInCodeRequest : INorbixUnauthenticated { }
+
+// The native sign-in with a provider ID token (POST
+// /{version}/membership/auth/social/{Provider}/id-token) is a sign-in too, for
+// the same reason: no Authorization header.
+public partial class SignInWithSocialIdTokenRequest : INorbixUnauthenticated { }

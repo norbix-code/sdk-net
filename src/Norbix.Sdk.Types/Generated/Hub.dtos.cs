@@ -8003,6 +8003,9 @@ namespace Norbix.Sdk.Types.Hub;
 
         [DataMember]
         public virtual List<string> Flows { get; set; } = [];
+
+        [DataMember]
+        public virtual List<string> AppReturnUrls { get; set; } = [];
     }
 
     [DataContract]
@@ -8429,6 +8432,7 @@ namespace Norbix.Sdk.Types.Hub;
         : MembershipIntegrationDto
     {
         public virtual string ClientId { get; set; }
+        public virtual List<string> NativeClientIds { get; set; } = [];
     }
 
     public partial class MetaMembershipIntegrationDto
@@ -21148,6 +21152,19 @@ namespace Norbix.Sdk.Types.Hub;
     }
 
     ///<summary>
+    ///Replaces the app return addresses a social sign-in may come back to.
+    ///</summary>
+    [NorbixRoute("/{version}/membership/authentication/app-return-urls", "PUT")]
+    public partial class UpdateAppReturnUrls
+        : CodeMashRequestBase, INorbixRequest<EmptyResponse>
+    {
+        ///<summary>
+        ///The complete new list, e.g. ["myapp://auth/callback"]. Exact match; whatever is not in the list stops being allowed.
+        ///</summary>
+        public virtual List<string> Urls { get; set; } = [];
+    }
+
+    ///<summary>
     ///Gets the project's configured membership authentication sign-in flows.
     ///</summary>
     [NorbixRoute("/{version}/membership/authentication", "GET")]
@@ -21454,7 +21471,6 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual string KeyId { get; set; }
         public virtual string PrivateKey { get; set; }
         public virtual bool IsProduction { get; set; }
-        public virtual HashSet<OAuthModeConfig>? OAuthModes { get; set; }
     }
 
     [NorbixRoute("/{version}/membership/integrations/{Id}", "DELETE")]
@@ -21521,7 +21537,6 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual MembershipProvider Provider { get; set; }
         public virtual string ClientId { get; set; }
         public virtual string ClientSecret { get; set; }
-        public virtual HashSet<OAuthModeConfig>? OAuthModes { get; set; }
     }
 
     public partial class GoogleMembershipIntegrationRequest
@@ -21530,7 +21545,7 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual MembershipProvider Provider { get; set; }
         public virtual string ClientId { get; set; }
         public virtual string ClientSecret { get; set; }
-        public virtual HashSet<OAuthModeConfig>? OAuthModes { get; set; }
+        public virtual List<string>? NativeClientIds { get; set; }
     }
 
     public partial class MembershipIntegrationRequest
@@ -21547,7 +21562,6 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual MembershipProvider Provider { get; set; }
         public virtual string AppId { get; set; }
         public virtual string AppSecret { get; set; }
-        public virtual HashSet<OAuthModeConfig>? OAuthModes { get; set; }
     }
 
     public partial class MicrosoftMembershipIntegrationRequest
@@ -21557,7 +21571,6 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual string TenantId { get; set; }
         public virtual string ClientId { get; set; }
         public virtual string ClientSecret { get; set; }
-        public virtual HashSet<OAuthModeConfig>? OAuthModes { get; set; }
     }
 
     public partial class OktaMembershipIntegrationRequest
@@ -21567,7 +21580,6 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual string Domain { get; set; }
         public virtual string ClientId { get; set; }
         public virtual string ClientSecret { get; set; }
-        public virtual HashSet<OAuthModeConfig>? OAuthModes { get; set; }
     }
 
     [NorbixRoute("/{version}/membership/integrations", "POST")]
@@ -21585,7 +21597,6 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual MembershipProvider Provider { get; set; }
         public virtual string ApiKey { get; set; }
         public virtual string ApiSecretKey { get; set; }
-        public virtual HashSet<OAuthModeConfig>? OAuthModes { get; set; }
     }
 
     ///<summary>
@@ -25873,14 +25884,6 @@ namespace Norbix.Sdk.Types.Hub;
         Iam,
         CrossAccountRole,
         Keyless,
-    }
-
-    public partial class OAuthModeConfig
-    {
-        public virtual DisplayName Name { get; set; }
-        public virtual Uri CallbackUrl { get; set; }
-        public virtual Uri? FailureRedirectUrl { get; set; }
-        public virtual RoleName? RoleName { get; set; }
     }
 
     public partial class GetHtmlFromMjmlResponse
