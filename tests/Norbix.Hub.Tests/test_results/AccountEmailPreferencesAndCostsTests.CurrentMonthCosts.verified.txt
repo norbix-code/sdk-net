@@ -1,0 +1,15 @@
+﻿{
+  Sent: {
+    Method: GET,
+    Path: /v2/account/costs/current-month,
+    Headers: {
+      Authorization: Bearer test-bearer,
+      norbix-project-id: test-project
+    }
+  },
+  Period: 2026-12,
+  Bundle: Growth,
+  TotalCents: 1250,
+  Database: Shop,
+  AddOn: extra-region
+}

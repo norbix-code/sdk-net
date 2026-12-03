@@ -1,7 +1,7 @@
 ﻿{
   Target: Hub,
   Group: account,
-  Count: 136,
+  Count: 139,
   Endpoints: [
     {
       Target: Hub,
@@ -180,6 +180,47 @@
         Warnings: [
           test-string
         ],
+        ResponseStatus: {
+          IsSuccess: true
+        }
+      }
+    },
+    {
+      Target: Hub,
+      Group: account,
+      MethodName: GetAccountCurrentMonthCostsAsync,
+      RequestType: GetAccountCurrentMonthCosts,
+      HttpMethod: GET,
+      Path: /{version}/account/costs/current-month,
+      IsAccountScoped: false,
+      IsUnauthenticated: false,
+      Sent: {
+        Method: GET,
+        Path: /v2/account/costs/current-month,
+        Headers: {
+          Authorization: Bearer test-bearer,
+          norbix-account-id: test-account,
+          norbix-project-id: test-project
+        }
+      },
+      ResponseType: GetAccountCurrentMonthCostsResponse,
+      Response: {
+        Item: {
+          Period: test-period,
+          Plan: {
+            IsTrial: false
+          },
+          ExtraUsage: {},
+          Clusters: [
+            {}
+          ],
+          AddOns: [
+            {}
+          ],
+          OtherRegions: [
+            {}
+          ]
+        },
         ResponseStatus: {
           IsSuccess: true
         }
@@ -636,6 +677,9 @@
           RefreshToken: test-refreshToken,
           RefreshTokenExpiry: DateTime_1
         },
+        Meta: {
+          sample-key: test-string
+        },
         Id: Guid_1,
         Status: test-status,
         Warnings: [
@@ -878,6 +922,38 @@
     {
       Target: Hub,
       Group: account,
+      MethodName: GetMyEmailPreferencesAsync,
+      RequestType: GetMyEmailPreferences,
+      HttpMethod: GET,
+      Path: /{version}/account/me/email-preferences,
+      IsAccountScoped: false,
+      IsUnauthenticated: false,
+      Sent: {
+        Method: GET,
+        Path: /v2/account/me/email-preferences,
+        Headers: {
+          Authorization: Bearer test-bearer,
+          norbix-account-id: test-account,
+          norbix-project-id: test-project
+        }
+      },
+      ResponseType: MyEmailPreferencesResponse,
+      Response: {
+        Item: {
+          GettingStartedTips: true,
+          NewsAndOffers: true,
+          AlwaysSent: [
+            test-string
+          ]
+        },
+        ResponseStatus: {
+          IsSuccess: true
+        }
+      }
+    },
+    {
+      Target: Hub,
+      Group: account,
       MethodName: UpdateMyAccountUserPhoneAsync,
       RequestType: UpdateMyAccountUserPhone,
       HttpMethod: PUT,
@@ -899,6 +975,43 @@
       },
       ResponseType: EmptyResponse,
       Response: {
+        ResponseStatus: {
+          IsSuccess: true
+        }
+      }
+    },
+    {
+      Target: Hub,
+      Group: account,
+      MethodName: UpdateMyEmailPreferencesAsync,
+      RequestType: UpdateMyEmailPreferencesRequest,
+      HttpMethod: PUT,
+      Path: /{version}/account/me/email-preferences,
+      IsAccountScoped: false,
+      IsUnauthenticated: false,
+      Sent: {
+        Method: PUT,
+        Path: /v2/account/me/email-preferences,
+        Headers: {
+          Authorization: Bearer test-bearer,
+          Content-Type: application/json; charset=utf-8,
+          norbix-account-id: test-account,
+          norbix-project-id: test-project
+        },
+        Body: {
+          gettingStartedTips: true,
+          newsAndOffers: true
+        }
+      },
+      ResponseType: MyEmailPreferencesResponse,
+      Response: {
+        Item: {
+          GettingStartedTips: true,
+          NewsAndOffers: true,
+          AlwaysSent: [
+            test-string
+          ]
+        },
         ResponseStatus: {
           IsSuccess: true
         }
