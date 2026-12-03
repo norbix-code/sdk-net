@@ -26,25 +26,25 @@ public sealed partial class NorbixApiClient
 
     /// <summary>
     /// The URL that starts a project social sign-in:
-    /// <c>GET {api}/{version}/membership/auth/social/{provider}?projectId=…[&amp;env=…][&amp;mode=…][&amp;returnUrl=…][&amp;codeChallenge=…]</c>.
+    /// <c>GET {api}/{version}/membership/auth/social/{provider}?projectId=…[&amp;env=…][&amp;returnUrl=…][&amp;codeChallenge=…]</c>.
     /// Not a call: send the browser there (on a phone, the system browser) and
     /// the gateway redirects to the provider. A navigation carries no headers,
     /// so the project id and a non-PROD env (<see cref="WithEnv"/>) travel in the
     /// query. The gateway sends the browser back to <paramref name="returnUrl"/>
-    /// (or the mode's page) with <c>?code=…&amp;provider=…</c>; trade the code with
+    /// (without one: the environment's Admin Portal <c>/oauth/callback</c>) with
+    /// <c>?code=…&amp;provider=…</c>; trade the code with
     /// <c>Membership.ExchangeSocialSignInCodeAsync</c> within 2 minutes.
     /// </summary>
     /// <param name="provider"><c>google</c>, <c>apple</c>, <c>microsoft</c>, <c>github</c>, <c>facebook</c>, <c>x</c> or <c>okta</c>.</param>
-    /// <param name="mode">Name of the integration's OAuth mode. Default: the only mode, else the first by name.</param>
-    /// <param name="returnUrl">App page to come back to: absolute https (http only on localhost), origin in the project's allowed origins or the project's own hosted Admin Portal.</param>
+    /// <param name="returnUrl">Page to come back to: absolute https (http only on localhost) on one of the project's allowed origins, or exactly one of the project's app return addresses (e.g. <c>myapp://auth/callback</c>). Null: the environment's Admin Portal <c>/oauth/callback</c>.</param>
     /// <param name="codeChallenge">PKCE S256 challenge from <see cref="NorbixPkce.Create"/>; the exchange then needs its <c>CodeVerifier</c>.</param>
-    public string SocialSignInUrl(string provider, string? mode = null, string? returnUrl = null, string? codeChallenge = null)
+    public string SocialSignInUrl(string provider, string? returnUrl = null, string? codeChallenge = null)
     {
         ArgumentException.ThrowIfNullOrEmpty(provider);
         return _transport.NavigationUrl(
             NorbixTarget.Api,
             "/{version}/membership/auth/social/" + Uri.EscapeDataString(provider),
-            new KeyValuePair<string, string?>[] { new("mode", mode), new("returnUrl", returnUrl), new("codeChallenge", codeChallenge) });
+            new KeyValuePair<string, string?>[] { new("returnUrl", returnUrl), new("codeChallenge", codeChallenge) });
     }
 
     /// <summary>
@@ -56,12 +56,11 @@ public sealed partial class NorbixApiClient
     /// the browser can read) and pass it to <see cref="CompleteSocialSignInAsync"/>.
     /// </summary>
     /// <param name="provider"><c>google</c>, <c>apple</c>, <c>microsoft</c>, <c>github</c>, <c>facebook</c>, <c>x</c> or <c>okta</c>.</param>
-    /// <param name="mode">Name of the integration's OAuth mode (a native app: the mode whose Callback URL is the app's own URL).</param>
-    /// <param name="returnUrl">Web: the return page, absolute https (http only on localhost) on an allowed origin.</param>
-    public NorbixSocialSignInStart BeginSocialSignIn(string provider, string? mode = null, string? returnUrl = null)
+    /// <param name="returnUrl">The return page: absolute https (http only on localhost) on an allowed origin, or an app return address. Null: the environment's Admin Portal <c>/oauth/callback</c>.</param>
+    public NorbixSocialSignInStart BeginSocialSignIn(string provider, string? returnUrl = null)
     {
         var pkce = NorbixPkce.Create();
-        return new NorbixSocialSignInStart(SocialSignInUrl(provider, mode, returnUrl, pkce.CodeChallenge), pkce.CodeVerifier);
+        return new NorbixSocialSignInStart(SocialSignInUrl(provider, returnUrl, pkce.CodeChallenge), pkce.CodeVerifier);
     }
 
     /// <summary>
@@ -103,6 +102,55 @@ public sealed partial class NorbixApiClient
             new ExchangeSocialSignInCodeRequest { Provider = name, Code = back.Code, CodeVerifier = NullIfEmpty(codeVerifier) },
             cancellationToken).ConfigureAwait(false);
         return new NorbixSocialSignInResult(name, token, null, null);
+    }
+
+    /// <summary>
+    /// Native sign-in: a phone app signed in with the provider's own SDK (Sign
+    /// in with Apple, Google Sign-In / Credential Manager, Facebook, Microsoft,
+    /// Okta) and sent the token it got to your server; the server calls this.
+    /// <c>POST /{version}/membership/auth/social/{provider}/id-token</c>, sent
+    /// with no <c>Authorization</c> header. Norbix checks the token's signature,
+    /// issuer, audience (your app), expiry and nonce, uses it once, and answers
+    /// the same token as the code exchange.
+    /// Refused: <see cref="NorbixException"/> <c>CM-ERRORS-MEMBERSHIP-063</c>
+    /// (token refused, <c>meta.Reason</c>), <c>-049</c> (provider not offered),
+    /// <c>-054</c> (refused: <c>email_in_use</c>, <c>invite_only</c>, …).
+    /// GitHub and X have no ID token: use <see cref="BeginSocialSignIn"/>.
+    /// </summary>
+    /// <param name="provider"><c>google</c>, <c>apple</c>, <c>microsoft</c>, <c>facebook</c> or <c>okta</c>.</param>
+    /// <param name="idToken">The provider's ID token (a JWT). Null only for Facebook on Android with <paramref name="accessToken"/>.</param>
+    /// <param name="rawNonce">The raw nonce from <see cref="NorbixNonce.Create"/>; required when the token carries a nonce.</param>
+    /// <param name="accessToken">Facebook on Android only: the Facebook access token instead of an ID token.</param>
+    /// <param name="givenName">Apple only: the given name the app got on the first sign-in.</param>
+    /// <param name="familyName">Apple only: the family name the app got on the first sign-in.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    public Task<SocialSignInTokenResponse?> SignInWithIdTokenAsync(
+        string provider,
+        string? idToken,
+        string? rawNonce = null,
+        string? accessToken = null,
+        string? givenName = null,
+        string? familyName = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(provider);
+        if (string.IsNullOrEmpty(idToken) && string.IsNullOrEmpty(accessToken))
+        {
+            throw new ArgumentException(
+                "SignInWithIdTokenAsync needs an idToken (or, for Facebook on Android, an accessToken).", nameof(idToken));
+        }
+
+        return Membership.SignInWithSocialIdTokenAsync(
+            new SignInWithSocialIdTokenRequest
+            {
+                Provider = provider,
+                IdToken = NullIfEmpty(idToken),
+                AccessToken = NullIfEmpty(accessToken),
+                RawNonce = NullIfEmpty(rawNonce),
+                GivenName = NullIfEmpty(givenName),
+                FamilyName = NullIfEmpty(familyName),
+            },
+            cancellationToken);
     }
 
     private static string? NullIfEmpty(string? value) => string.IsNullOrEmpty(value) ? null : value;
