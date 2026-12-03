@@ -157,17 +157,43 @@ app.MapGet("/oauth/callback", async (HttpContext http, NorbixApiClient norbix) =
 });
 ```
 
-- `BeginSocialSignIn(provider, mode, returnUrl)` → `{ Url, CodeVerifier }`. The URL carries the project id, a non-PROD env (`WithEnv`), `mode`, `returnUrl` and the PKCE `codeChallenge`.
+- `BeginSocialSignIn(provider, returnUrl)` → `{ Url, CodeVerifier }`. The URL carries the project id, a non-PROD env (`WithEnv`), `returnUrl` and the PKCE `codeChallenge`. There are no OAuth modes: where the user lands is only `returnUrl`.
 - `CompleteSocialSignInAsync(returnUrlOrQuery, codeVerifier, provider?)` reads `code`, `provider`, `intent`, `error` from the return URL (or only its query) and gives a `NorbixSocialSignInResult` with exactly one of: `Token` (signed in), `Error` (no call made), or `LinkCode` (an `intent=link` return; no call made — finish it with `LinkIdentityAsync`, below). No code and no error is `Error = "no_code"`. A refused exchange throws `NorbixException` (codes below).
-- `returnUrl` must be absolute `https` (`http` only on `localhost`) and its origin must be in the project's allowed origins (CORS) or be the project's hosted Admin Portal. Without `returnUrl` the gateway uses the OAuth mode's **Callback URL** (set per integration in Cloud). A refused `returnUrl` sends the browser to the mode's failure page with `error=return_url_not_allowed`.
+- `returnUrl` must be absolute `https` (`http` only on `localhost`) with its origin in the project's allowed origins (CORS), or exactly one of the project's **app return addresses** (Membership → App return addresses in Cloud, or `Hub.Membership.UpdateAppReturnUrlsAsync`; e.g. `myapp://auth/callback`). Without `returnUrl` the gateway comes back to the environment's Admin Portal `/oauth/callback`. A refused `returnUrl` sends the browser to the portal's `/oauth/callback` with `error=return_url_not_allowed` (JSON `-052` when there is no portal).
 - Keep the verifier on the server (the session). The start is also tied to the browser by a short `HttpOnly` cookie, so the return must come back in the same browser.
-- The building blocks are still public: `SocialSignInUrl(provider, mode, returnUrl, codeChallenge)`, `NorbixPkce.Create()` (`{ CodeVerifier, CodeChallenge }`, S256) and `Membership.ExchangeSocialSignInCodeAsync`. `NorbixSocialSignInReturn.Parse(url)` only reads a return URL.
+- The building blocks are still public: `SocialSignInUrl(provider, returnUrl, codeChallenge)`, `NorbixPkce.Create()` (`{ CodeVerifier, CodeChallenge }`, S256) and `Membership.ExchangeSocialSignInCodeAsync`. `NorbixSocialSignInReturn.Parse(url)` only reads a return URL.
 - A plain link works too: `StartUrl` from the public config plus `&returnUrl=…` (no PKCE). Then call `CompleteSocialSignInAsync(query, codeVerifier: null)`: a code started without a challenge must be exchanged without a verifier.
 - The exchange sends no `Authorization` header, even when the client has a key or a JWT: the gateway refuses an old token on any route, and the exchange is how a user signs in again.
 
+#### Native apps: sign in with a provider ID token
+
+A phone app signs in with the provider's own SDK (Sign in with Apple, Google Sign-In / Credential Manager, Facebook, Microsoft, Okta) and gets an ID token. When the app sends that token to **your server**, the server calls `SignInWithIdTokenAsync`. Norbix checks the token's signature, issuer, audience (your app), expiry and nonce, uses it once, and answers the same token as the code exchange:
+
+```csharp
+// Before the phone asks the provider (on the server, or on the phone itself):
+var nonce = NorbixNonce.Create();   // nonce.RawNonce → back to Norbix (and to Google); nonce.HashedNonce → Apple's request.nonce
+
+// POST /auth/native — the phone posts the provider's token (and Apple's first-time name) here.
+app.MapPost("/auth/native", async (NativeSignIn body, NorbixApiClient norbix) =>
+{
+    var token = await norbix.SignInWithIdTokenAsync(
+        body.Provider, body.IdToken, rawNonce: body.RawNonce,
+        givenName: body.GivenName, familyName: body.FamilyName);   // Apple only, first sign-in only
+    // token.BearerToken, token.UserId, token.DisplayName, token.ExpiresAt
+    return Results.Ok(new { token!.UserId });
+});
+```
+
+- Providers: `google`, `apple`, `microsoft`, `okta`, `facebook`. GitHub and X have no ID token: use the browser way (`BeginSocialSignIn` with an app return address).
+- `rawNonce` is required when the token carries a nonce. Pass `NorbixNonce.Hash(raw)` (lower-case SHA-256 hex) to Apple and the raw value to Google. A token with a nonce works once.
+- Facebook on Android: `SignInWithIdTokenAsync("facebook", idToken: null, accessToken: fbAccessToken)`.
+- Google: the token's audience may be the web client id or one of the integration's `NativeClientIds` (the iOS / Android OAuth client ids, saved on `GoogleMembershipIntegrationRequest`).
+- The call sends no `Authorization` header. The generated `Membership.SignInWithSocialIdTokenAsync(new SignInWithSocialIdTokenRequest { … })` is the same route.
+- Refused (`NorbixException`): `CM-ERRORS-MEMBERSHIP-063` (token refused, `context.Reason`), `-049` (provider not offered), `-054` (refused: `email_in_use`, `invite_only`, …).
+
 #### The redirect URI to register at the provider
 
-Register the gateway's callback, not your return page, in the provider's console (Google: "Authorized redirect URIs"; Apple: the Services ID "Return URLs", plus the project host under "Domains and Subdomains"):
+Register the callback Norbix shows, not your return page, in the provider's console (Google: "Authorized redirect URIs"; Apple: the Services ID "Return URLs", plus that host under "Domains and Subdomains"). When the environment has an Admin Portal address, it is the portal's `https://<portal>/auth/social/<provider>/callback`; otherwise the project host:
 
 ```
 https://pr-<32 hex>.api.norbix.ai/v3/membership/auth/social/<provider>/callback/<projectId>/<ENV>
@@ -179,7 +205,7 @@ One per environment that signs users in (`PROD`, `TEST`, …). Read it, ready to
 
 On the return page (`error=`): `access_denied` (or another provider error), `email_in_use`, `invite_only`, `user_blocked`, `state_mismatch` (the return came back in another browser, or the cookie was lost), `return_url_not_allowed`, `provider_not_available`, `integration_not_configured`, `provider_error`, `account_not_ready`, `no_users_database`, `sign_in_refused`, `no_code`.
 
-At the start (JSON, the browser shows it): `CM-ERRORS-MEMBERSHIP-050` (the mode does not exist), `-052` (`returnUrl` refused and the mode has no failure page), `-059` (the challenge is not a 43-character S256).
+At the start (JSON, the browser shows it): `CM-ERRORS-MEMBERSHIP-052` (`returnUrl` refused, or none sent, and the environment has no Admin Portal), `-059` (the challenge is not a 43-character S256).
 
 From the exchange (`NorbixException`): `CM-ERRORS-MEMBERSHIP-051` (code used, expired or unknown), `-058` (PKCE: `context.Reason` `verifier_missing`, `verifier_wrong` or `challenge_missing`; the code is used up — start again). From the link: `-055` (409, the provider account belongs to another user), `-056` (403, not yourself).
 
@@ -195,9 +221,9 @@ await asUser.Membership.LinkIdentityAsync(
     new LinkIdentityRequest { UserId = "usr_…", Code = back.LinkCode!, CodeVerifier = linkPkce.CodeVerifier });
 ```
 
-#### Native apps
+#### Phone apps without a server of their own
 
-This SDK is for servers. An iOS, Android, React Native or Flutter app signs in with its own Norbix mobile SDK, in the system browser auth session, with an OAuth mode whose Callback URL is the app's own URL (`mode=ios`) — not with `returnUrl`, which must be https.
+This SDK is for servers. An iOS, Android, React Native or Flutter app that talks to Norbix directly uses its own Norbix mobile SDK: the provider's native sign-in plus the ID-token call (above), or the system browser auth session with `returnUrl` set to an app return address such as `myapp://auth/callback`.
 
 ### E-mail address verification
 
