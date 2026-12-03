@@ -1,7 +1,7 @@
 ﻿{
   Target: Api,
   Group: membership,
-  Count: 60,
+  Count: 61,
   Endpoints: [
     {
       Target: Api,
@@ -1626,6 +1626,49 @@
     {
       Target: Api,
       Group: membership,
+      MethodName: SignInWithSocialIdTokenAsync,
+      RequestType: SignInWithSocialIdTokenRequest,
+      HttpMethod: POST,
+      Path: /{version}/membership/auth/social/{Provider}/id-token,
+      PathParams: [
+        Provider
+      ],
+      IsAccountScoped: false,
+      IsUnauthenticated: true,
+      Sent: {
+        Method: POST,
+        Path: /v2/membership/auth/social/test-provider/id-token,
+        Headers: {
+          Content-Type: application/json; charset=utf-8,
+          norbix-account-id: test-account,
+          norbix-project-id: test-project
+        },
+        Body: {
+          idToken: test-idToken,
+          accessToken: test-accessToken,
+          rawNonce: test-rawNonce,
+          givenName: test-givenName,
+          familyName: test-familyName,
+          env: test-env
+        }
+      },
+      ResponseType: SocialSignInTokenResponse,
+      Response: {
+        BearerToken: test-bearerToken,
+        UserId: Guid_1,
+        DisplayName: test-displayName,
+        ExpiresAt: DateTime_1,
+        Meta: {
+          sample-key: test-string
+        },
+        ResponseStatus: {
+          IsSuccess: true
+        }
+      }
+    },
+    {
+      Target: Api,
+      Group: membership,
       MethodName: StartLinkIdentityAsync,
       RequestType: StartLinkIdentityRequest,
       HttpMethod: POST,
@@ -1646,7 +1689,6 @@
         },
         Body: {
           provider: test-provider,
-          mode: test-mode,
           returnUrl: https://example.test/returnUrl,
           codeChallenge: test-codeChallenge,
           env: test-env

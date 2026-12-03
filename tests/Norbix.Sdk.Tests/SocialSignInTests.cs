@@ -28,18 +28,17 @@ public sealed class SocialSignInTests
     }
 
     [Test]
-    public void SocialSignInUrl_encodes_mode_and_returnUrl()
+    public void SocialSignInUrl_encodes_the_returnUrl_and_sends_no_mode()
     {
         using var fixture = NorbixTestFixture.Create(o => o.ApiBaseUrl = "https://api.test");
 
         var url = fixture.Client.SocialSignInUrl(
             "github",
-            mode: "Admin portal & app",
             returnUrl: "https://app.example.com/oauth/callback?next=/a b&x=1");
 
+        Assert.That(url, Does.Not.Contain("mode="));
         Assert.That(url, Is.EqualTo(
             "https://api.test/v2/membership/auth/social/github?projectId=test-project"
-            + "&mode=Admin%20portal%20%26%20app"
             + "&returnUrl=https%3A%2F%2Fapp.example.com%2Foauth%2Fcallback%3Fnext%3D%2Fa%20b%26x%3D1"));
     }
 
@@ -105,7 +104,7 @@ public sealed class SocialSignInTests
     }
 
     [Test]
-    public async Task StartLinkIdentity_posts_provider_mode_and_returnUrl()
+    public async Task StartLinkIdentity_posts_provider_and_returnUrl()
     {
         using var fixture = NorbixTestFixture.Create(o => o.BearerToken = "jwt-1");
         fixture.Respond("/link-identity/start", new { authorizeUrl = "https://accounts.example/authorize" });
@@ -114,7 +113,6 @@ public sealed class SocialSignInTests
         {
             UserId = "usr_1",
             Provider = "google",
-            Mode = "app",
             ReturnUrl = "https://app.example.com/settings",
         });
 
@@ -123,7 +121,7 @@ public sealed class SocialSignInTests
         Assert.That(sent.Path, Is.EqualTo("/v2/membership/auth/usr_1/link-identity/start"));
         Assert.That(
             BodyJson(sent),
-            Is.EqualTo("""{"provider":"google","mode":"app","returnUrl":"https://app.example.com/settings"}"""));
+            Is.EqualTo("""{"provider":"google","returnUrl":"https://app.example.com/settings"}"""));
         Assert.That(sent.Headers["Authorization"], Is.EqualTo("Bearer jwt-1"));
         Assert.That(answer!.AuthorizeUrl, Is.EqualTo("https://accounts.example/authorize"));
     }
@@ -171,9 +169,9 @@ public sealed class SocialSignInTests
         using var fixture = NorbixTestFixture.Create(o => o.ApiBaseUrl = "https://api.test");
 
         Assert.That(
-            fixture.Client.SocialSignInUrl("google", mode: "app", returnUrl: "https://app.test/cb", codeChallenge: Challenge),
+            fixture.Client.SocialSignInUrl("google", returnUrl: "https://app.test/cb", codeChallenge: Challenge),
             Is.EqualTo("https://api.test/v2/membership/auth/social/google?projectId=test-project"
-                + "&mode=app&returnUrl=https%3A%2F%2Fapp.test%2Fcb&codeChallenge=" + Challenge));
+                + "&returnUrl=https%3A%2F%2Fapp.test%2Fcb&codeChallenge=" + Challenge));
     }
 
     [Test]
@@ -239,7 +237,7 @@ public sealed class SocialSignInTests
     }
 
     [Test]
-    public void BeginSocialSignIn_with_a_mode_for_a_native_app()
+    public void BeginSocialSignIn_with_an_app_return_address()
     {
         using var fixture = NorbixTestFixture.Create(o =>
         {
@@ -247,10 +245,88 @@ public sealed class SocialSignInTests
             o.Env = "TEST";
         });
 
-        var start = fixture.Client.BeginSocialSignIn("apple", mode: "ios");
+        var start = fixture.Client.BeginSocialSignIn("apple", returnUrl: "myapp://auth/callback");
 
         Assert.That(start.Url, Does.StartWith(
-            "https://api.test/v2/membership/auth/social/apple?projectId=test-project&env=TEST&mode=ios&codeChallenge="));
+            "https://api.test/v2/membership/auth/social/apple?projectId=test-project&env=TEST"
+            + "&returnUrl=myapp%3A%2F%2Fauth%2Fcallback&codeChallenge="));
+    }
+
+    [Test]
+    public void BeginSocialSignIn_without_a_returnUrl_leaves_the_landing_to_the_portal()
+    {
+        using var fixture = NorbixTestFixture.Create(o => o.ApiBaseUrl = "https://api.test");
+
+        var start = fixture.Client.BeginSocialSignIn("okta");
+
+        Assert.That(start.Url, Does.StartWith(
+            "https://api.test/v2/membership/auth/social/okta?projectId=test-project&codeChallenge="));
+    }
+
+    // ── Native sign-in with a provider ID token ──
+
+    [Test]
+    public async Task SignInWithIdToken_posts_the_token_and_the_nonce_with_no_Authorization()
+    {
+        using var fixture = NorbixTestFixture.Create(o => o.BearerToken = "old.jwt");
+        fixture.Respond("/membership/auth/social/apple/id-token", new
+        {
+            bearerToken = "a.b.c",
+            userId = "usr_1",
+            displayName = "Ann Lee",
+            meta = new { credentialVersion = "3" },
+        });
+
+        var answer = await fixture.Client.SignInWithIdTokenAsync(
+            "apple", "id.token.jwt", rawNonce: "raw-nonce", givenName: "Ann", familyName: "Lee");
+
+        var sent = fixture.LastRequest!;
+        Assert.That(sent.Method, Is.EqualTo("POST"));
+        Assert.That(sent.Path, Is.EqualTo("/v2/membership/auth/social/apple/id-token"));
+        Assert.That(
+            BodyJson(sent),
+            Is.EqualTo("""{"idToken":"id.token.jwt","rawNonce":"raw-nonce","givenName":"Ann","familyName":"Lee"}"""));
+        Assert.That(sent.Headers.ContainsKey("Authorization"), Is.False);
+        Assert.That(sent.Headers["norbix-project-id"], Is.EqualTo("test-project"));
+        Assert.That(answer!.BearerToken, Is.EqualTo("a.b.c"));
+        Assert.That(answer.UserId, Is.EqualTo("usr_1"));
+        Assert.That(answer.Meta!["credentialVersion"], Is.EqualTo("3"));
+    }
+
+    [Test]
+    public async Task SignInWithIdToken_sends_a_Facebook_access_token_instead_of_an_ID_token()
+    {
+        using var fixture = NorbixTestFixture.Create();
+        fixture.Respond("/membership/auth/social/facebook/id-token", new { bearerToken = "a.b.c" });
+
+        await fixture.Client.SignInWithIdTokenAsync("facebook", idToken: null, accessToken: "fb-access");
+
+        Assert.That(BodyJson(fixture.LastRequest), Is.EqualTo("""{"accessToken":"fb-access"}"""));
+    }
+
+    [Test]
+    public void SignInWithIdToken_without_a_token_throws_before_any_call()
+    {
+        using var fixture = NorbixTestFixture.Create();
+
+        Assert.ThrowsAsync<ArgumentException>(() => fixture.Client.SignInWithIdTokenAsync("google", idToken: ""));
+        Assert.ThrowsAsync<ArgumentException>(() => fixture.Client.SignInWithIdTokenAsync("", idToken: "t"));
+        Assert.That(fixture.RecordedRequests, Is.Empty);
+    }
+
+    [Test]
+    public void Nonce_Create_makes_a_raw_nonce_and_its_lower_hex_SHA256()
+    {
+        var a = NorbixNonce.Create();
+        var b = NorbixNonce.Create();
+        Assert.That(a.RawNonce, Does.Match("^[A-Za-z0-9_-]{43}$"));
+        Assert.That(a.HashedNonce, Does.Match("^[0-9a-f]{64}$"));
+        Assert.That(a.HashedNonce, Is.EqualTo(NorbixNonce.Hash(a.RawNonce)));
+        Assert.That(b.RawNonce, Is.Not.EqualTo(a.RawNonce));
+        // SHA-256("abc"), FIPS 180-2 test vector
+        Assert.That(
+            NorbixNonce.Hash("abc"),
+            Is.EqualTo("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"));
     }
 
     [Test]

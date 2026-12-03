@@ -44,3 +44,31 @@ public static class NorbixPkce
     private static string Base64Url(byte[] bytes) =>
         Convert.ToBase64String(bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_');
 }
+
+/// <summary>A nonce for native sign-in: the raw value and its SHA-256 lower-case hex.</summary>
+/// <param name="RawNonce">43 characters base64url. Send it to Norbix (<c>SignInWithIdTokenAsync(…, rawNonce)</c>) and, as is, to Google.</param>
+/// <param name="HashedNonce">SHA-256 of the raw nonce's UTF-8 bytes, lower-case hex. Pass it to Apple (<c>request.nonce</c>).</param>
+public sealed record NorbixNoncePair(string RawNonce, string HashedNonce);
+
+/// <summary>
+/// The nonce of a native sign-in with a provider ID token. The app (or the
+/// server, for the app) makes one before the provider's sign-in, puts it in the
+/// provider's request (Apple: the hashed value; Google: the raw value), and
+/// Norbix checks that the token carries it. A token with a nonce works once.
+/// </summary>
+public static class NorbixNonce
+{
+    /// <summary>A fresh nonce (32 bytes from the OS random source, base64url) and its SHA-256 hex.</summary>
+    public static NorbixNoncePair Create()
+    {
+        var raw = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+        return new NorbixNoncePair(raw, Hash(raw));
+    }
+
+    /// <summary>SHA-256 of the nonce's UTF-8 bytes, lower-case hex (what Apple puts in its ID token).</summary>
+    public static string Hash(string rawNonce)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(rawNonce);
+        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(rawNonce))).ToLowerInvariant();
+    }
+}
