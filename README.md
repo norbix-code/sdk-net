@@ -225,6 +225,19 @@ await asUser.Membership.LinkIdentityAsync(
 
 This SDK is for servers. An iOS, Android, React Native or Flutter app that talks to Norbix directly uses its own Norbix mobile SDK: the provider's native sign-in plus the ID-token call (above), or the system browser auth session with `returnUrl` set to an app return address such as `myapp://auth/callback`.
 
+### Sign-up and the marketing choice
+
+Every sign-up request (`SaveEmailUser`, `SaveUserNameUser`, `SavePhoneUser`, `SaveGuestUser` and the `*WithPermissions` ones) and `FinishInvitationRequest` take `MarketingOptIn`: `true` = the person agreed to news and offers. Leave it out and the person starts with marketing off. Transactional e-mails always go. A Hub user import row (`ImportUserRowDto`) takes the same field.
+
+```csharp
+await client.Membership.SaveEmailUserAsync(new SaveEmailUser
+{
+    Email = "ada@example.com",
+    Password = password,
+    MarketingOptIn = newsletterCheckbox.Checked, // the box on your sign-up form
+});
+```
+
 ### E-mail address verification
 
 A project can ask users who sign up with an e-mail and a password to confirm their address. Norbix sends a link to the project's "confirm your e-mail" page (Hub setting `UserVerificationCallback`) with `#token=…` after it; that page confirms the token. Both calls are public: no API key or user token is needed, and none is demanded.
