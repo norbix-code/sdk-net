@@ -2188,6 +2188,12 @@ namespace Norbix.Sdk.Types.Api;
         ///</summary>
         [DataMember]
         public virtual string? LastName { get; set; }
+
+        ///<summary>
+        ///Optional. The person's own choice: true = send them news and offers. Leave it out and the person starts with marketing off. Transactional e-mails are always sent.
+        ///</summary>
+        [DataMember]
+        public virtual bool? MarketingOptIn { get; set; }
     }
 
     ///<summary>
@@ -2441,7 +2447,7 @@ namespace Norbix.Sdk.Types.Api;
     [NorbixRoute("/{version}/membership/auth/register/email", "POST")]
     [DataContract]
     public partial class SaveEmailUser
-        : SaveUser, INorbixRequest<IdResponse>, IPublicRegistrationRequest, INorbixOptionalAuth
+        : SaveNewUser, INorbixRequest<IdResponse>, IPublicRegistrationRequest, INorbixOptionalAuth
     {
         [DataMember]
         public virtual string Password { get; set; }
@@ -2477,7 +2483,7 @@ namespace Norbix.Sdk.Types.Api;
     [NorbixRoute("/{version}/membership/auth/register/guest", "POST")]
     [DataContract]
     public partial class SaveGuestUser
-        : SaveUser, INorbixRequest<SaveGuestUserResponse>
+        : SaveNewUser, INorbixRequest<SaveGuestUserResponse>
     {
     }
 
@@ -2492,13 +2498,24 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string? Password { get; set; }
     }
 
+    [DataContract]
+    public partial class SaveNewUser
+        : SaveUser
+    {
+        ///<summary>
+        ///The person's own marketing choice (the sign-up form's checkbox). true = they agreed to marketing messages; false or not sent = marketing starts blocked. Only for the new login and a new contact; an existing contact keeps its choice. Transactional messages are always sent.
+        ///</summary>
+        [DataMember]
+        public virtual bool? MarketingOptIn { get; set; }
+    }
+
     ///<summary>
     ///Membership
     ///</summary>
     [NorbixRoute("/{version}/membership/auth/register/phone", "POST")]
     [DataContract]
     public partial class SavePhoneUser
-        : SaveUser, INorbixRequest<IdResponse>
+        : SaveNewUser, INorbixRequest<IdResponse>
     {
         ///<summary>
         ///Phone number for the new user, in E.164 format.
@@ -2564,7 +2581,7 @@ namespace Norbix.Sdk.Types.Api;
     [NorbixRoute("/{version}/membership/auth/register/user-name", "POST")]
     [DataContract]
     public partial class SaveUserNameUser
-        : SaveUser, INorbixRequest<IdResponse>, IPublicRegistrationRequest, INorbixOptionalAuth
+        : SaveNewUser, INorbixRequest<IdResponse>, IPublicRegistrationRequest, INorbixOptionalAuth
     {
         [DataMember]
         public virtual string Password { get; set; }
@@ -2596,7 +2613,7 @@ namespace Norbix.Sdk.Types.Api;
 
     [DataContract]
     public partial class SaveUserWithRolesBase
-        : SaveUser
+        : SaveNewUser
     {
         [DataMember]
         public virtual List<string> Roles { get; set; } = [];

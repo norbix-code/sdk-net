@@ -22178,6 +22178,9 @@ namespace Norbix.Sdk.Types.Hub;
         [DataMember(Name="userGeneralInfo")]
         public virtual UserGeneralInfoDto? UserGeneralInfo { get; set; }
 
+        [DataMember(Name="marketingOptIn")]
+        public virtual bool? MarketingOptIn { get; set; }
+
         [DataMember(Name="roles")]
         public virtual List<string>? Roles { get; set; }
 

@@ -864,6 +864,7 @@
           displayName: test-displayName,
           firstName: test-firstName,
           lastName: test-lastName,
+          marketingOptIn: true,
           env: test-env
         }
       },
@@ -1149,6 +1150,7 @@
           roles: [
             test-string
           ],
+          marketingOptIn: true,
           databaseIntegrationId: Guid_1,
           userGeneralInfo: {
             phone: test-phone,
@@ -1205,6 +1207,7 @@
           tags: [
             test-string
           ],
+          marketingOptIn: true,
           databaseIntegrationId: Guid_1,
           userGeneralInfo: {
             phone: test-phone,
@@ -1253,6 +1256,7 @@
           norbix-project-id: test-project
         },
         Body: {
+          marketingOptIn: true,
           databaseIntegrationId: Guid_1,
           userGeneralInfo: {
             phone: test-phone,
@@ -1304,6 +1308,7 @@
         },
         Body: {
           phone: test-phone,
+          marketingOptIn: true,
           databaseIntegrationId: Guid_1,
           userGeneralInfo: {
             phone: test-phone,
@@ -1359,6 +1364,7 @@
           tags: [
             test-string
           ],
+          marketingOptIn: true,
           databaseIntegrationId: Guid_1,
           userGeneralInfo: {
             phone: test-phone,
@@ -1413,6 +1419,7 @@
           tags: [
             test-string
           ],
+          marketingOptIn: true,
           databaseIntegrationId: Guid_1,
           userGeneralInfo: {
             phone: test-phone,
@@ -1466,6 +1473,7 @@
           roles: [
             test-string
           ],
+          marketingOptIn: true,
           databaseIntegrationId: Guid_1,
           userGeneralInfo: {
             phone: test-phone,
@@ -1522,6 +1530,7 @@
           tags: [
             test-string
           ],
+          marketingOptIn: true,
           databaseIntegrationId: Guid_1,
           userGeneralInfo: {
             phone: test-phone,
