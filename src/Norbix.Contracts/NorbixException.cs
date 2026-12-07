@@ -8,7 +8,7 @@ namespace Norbix.Sdk;
 /// (or 0 for client-only failures), a structured <see cref="Code"/>, and the
 /// raw response payload when available.
 /// </summary>
-public sealed class NorbixException : Exception
+public class NorbixException : Exception
 {
     /// <summary>HTTP status from the gateway. <c>0</c> when the failure was client-side.</summary>
     public int StatusCode { get; }
@@ -98,7 +98,47 @@ public static class NorbixErrorCodes
     /// </summary>
     public const string EmailNotVerified = "CM-ERRORS-MEMBERSHIP-USERS-052";
 
+    /// <summary>
+    /// Gateway code of a password sign-in (HTTP 401) that stopped at the second
+    /// step: the password was right, a 6-digit code was e-mailed, nobody is
+    /// signed in yet. Raised as <see cref="NorbixSignInCodeException"/>,
+    /// <see cref="NorbixSignInCodeKind.CodeNeeded"/>.
+    /// </summary>
+    public const string SignInCodeNeeded = "CM-ERRORS-MEMBERSHIP-USERS-055";
+
+    /// <summary>The sign-in code is wrong, used or older than 10 minutes (HTTP 401). <see cref="NorbixSignInCodeKind.WrongCode"/>.</summary>
+    public const string SignInCodeWrong = "CM-ERRORS-MEMBERSHIP-USERS-056";
+
+    /// <summary>Five wrong sign-in codes: code sign-in is locked for 30 minutes (HTTP 401). <see cref="NorbixSignInCodeKind.Locked"/>.</summary>
+    public const string SignInCodeLocked = "CM-ERRORS-MEMBERSHIP-USERS-057";
+
+    /// <summary>Five sign-in codes were sent within 30 minutes (HTTP 401). <see cref="NorbixSignInCodeKind.TooManyCodes"/>.</summary>
+    public const string SignInCodeTooMany = "CM-ERRORS-MEMBERSHIP-USERS-058";
+
+    /// <summary>The project cannot send the sign-in code e-mail right now (HTTP 401). <see cref="NorbixSignInCodeKind.CannotSend"/>.</summary>
+    public const string SignInCodeCannotSend = "CM-ERRORS-MEMBERSHIP-USERS-059";
+
     /// <summary>True when <paramref name="error"/> is the "e-mail not verified" sign-in refusal (<see cref="EmailNotVerified"/>).</summary>
     public static bool IsEmailNotVerified(Exception? error) =>
         error is NorbixException { IsEmailNotVerified: true };
+
+    /// <summary>
+    /// True when <paramref name="error"/> is an answer of the second sign-in step
+    /// (<see cref="NorbixSignInCodeException"/>). The same as <c>error is NorbixSignInCodeException</c>.
+    /// </summary>
+    public static bool IsSignInCode(Exception? error) => error is NorbixSignInCodeException;
+
+    /// <summary>
+    /// The <see cref="NorbixSignInCodeKind"/> of a gateway error code, or
+    /// <c>null</c> when the code is not one of the five sign-in code answers.
+    /// </summary>
+    public static NorbixSignInCodeKind? SignInCodeKindOf(string? code) => code switch
+    {
+        SignInCodeNeeded => NorbixSignInCodeKind.CodeNeeded,
+        SignInCodeWrong => NorbixSignInCodeKind.WrongCode,
+        SignInCodeLocked => NorbixSignInCodeKind.Locked,
+        SignInCodeTooMany => NorbixSignInCodeKind.TooManyCodes,
+        SignInCodeCannotSend => NorbixSignInCodeKind.CannotSend,
+        _ => null,
+    };
 }

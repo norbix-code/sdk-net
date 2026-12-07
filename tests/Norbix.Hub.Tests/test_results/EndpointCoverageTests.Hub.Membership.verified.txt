@@ -561,7 +561,8 @@
           AllowUsernameRegistration: false,
           InviteOnly: false,
           AllowAnyoneToSignUp: false,
-          RequireEmailVerification: false
+          RequireEmailVerification: false,
+          RequireSignInEmailCode: false
         },
         ResponseStatus: {
           IsSuccess: true
@@ -662,6 +663,7 @@
           resetPasswordTokenExpiration: 1.0,
           resetPasswordCallback: test-resetPasswordCallback,
           requireEmailVerification: true,
+          requireSignInEmailCode: true,
           verificationCallback: test-verificationCallback,
           welcomeEmailTemplate: user@example.test,
           allowPasswordChangedEmail: true,

@@ -8,8 +8,8 @@
 #pragma warning disable CS0114, CS1570, CS0102, CS0108, CS0618
 
 using System;
-using System.IO;
 using System.Collections;
+using System.IO;
 using System.Collections.Generic;
 using System.Runtime.Serialization;
 using Norbix.Sdk.Types;
@@ -2137,6 +2137,12 @@ namespace Norbix.Sdk.Types.Api;
         ///</summary>
         [DataMember]
         public virtual string? CodeVerifier { get; set; }
+
+        ///<summary>
+        ///How the sign-in ends. token (default): the bearer token, as before. session: a native server session — the same revocable session a password sign-in creates — and its sessionId in the answer, no token (for a server that keeps it in an HttpOnly cookie and sends it as ss-id). browserSession: the same session set as this browser's session cookie (ss-id / ss-pid, HttpOnly, SameSite=Strict); the answer carries neither a token nor the id. A browserSession call from another site is refused (CM-ERRORS-MEMBERSHIP-066). Unknown: CM-ERRORS-MEMBERSHIP-065. A refused mode never uses the code.
+        ///</summary>
+        [DataMember]
+        public virtual string? Mode { get; set; }
     }
 
     ///<summary>
@@ -2503,7 +2509,7 @@ namespace Norbix.Sdk.Types.Api;
         : SaveUser
     {
         ///<summary>
-        ///The person's own marketing choice (the sign-up form's checkbox). true = they agreed to marketing messages; false or not sent = marketing starts blocked. Only for the new login and a new contact; an existing contact keeps its choice. Transactional messages are always sent.
+        ///Optional. The person's own choice (the sign-up form's "Send me news and offers" box): true = send them news and offers. Leave it out and the person starts with marketing off. A person who is already a contact keeps their choice. Transactional e-mails are always sent.
         ///</summary>
         [DataMember]
         public virtual bool? MarketingOptIn { get; set; }
@@ -2725,11 +2731,18 @@ namespace Norbix.Sdk.Types.Api;
         ///</summary>
         [DataMember]
         public virtual string? FamilyName { get; set; }
+
+        ///<summary>
+        ///How the sign-in ends. token (default): the bearer token, as before. session: a native server session — the same revocable session a password sign-in creates — and its sessionId in the answer, no token (for a server that keeps it in an HttpOnly cookie and sends it as ss-id). browserSession: the same session set as this browser's session cookie (ss-id / ss-pid, HttpOnly, SameSite=Strict); the answer carries neither a token nor the id. A browserSession call from another site is refused (CM-ERRORS-MEMBERSHIP-066). Unknown: CM-ERRORS-MEMBERSHIP-065. A refused mode never uses the token.
+        ///</summary>
+        [DataMember]
+        public virtual string? Mode { get; set; }
     }
 
     ///<summary>
     ///Membership
     ///</summary>
+    [NorbixRoute("/{version}/membership/auth/social/{Provider}/callback/{Env}", "GET POST")]
     [NorbixRoute("/{version}/membership/auth/social/{Provider}/callback/{ProjectId}/{Env}", "GET POST")]
     [DataContract]
     public partial class SocialSignInCallbackRequest
@@ -2760,6 +2773,9 @@ namespace Norbix.Sdk.Types.Api;
     {
         [DataMember]
         public virtual string? BearerToken { get; set; }
+
+        [DataMember]
+        public virtual string? SessionId { get; set; }
 
         [DataMember]
         public virtual string? UserId { get; set; }
@@ -2895,7 +2911,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual bool BlockAllMarketingMessages { get; set; }
 
         ///<summary>
-        ///Per communication channel, the set of tags blocked for this user. Full replacement.
+        ///Tags blocked for this user, keyed by delivery channel (Email, Sms, Push) or by communication channel (Marketing, Transactional) — a communication-channel key blocks the tag on every delivery channel. Full replacement.
         ///</summary>
         [DataMember]
         public virtual Dictionary<string, HashSet<String>>? BlockedTags { get; set; }

@@ -243,11 +243,6 @@ namespace Norbix.Sdk.Types.Hub;
         Tv,
     }
 
-    public partial class DisplayName
-    {
-        public virtual string Value { get; set; }
-    }
-
     public enum EmailCampaignRecipientsSourceTypes
     {
         AllUsers,
@@ -480,27 +475,6 @@ namespace Norbix.Sdk.Types.Hub;
         RespectToLastLoginZone = 1,
         RespectToRegistrationZone = 2,
         RespectToRegistrationProjectZone = 4,
-    }
-
-    public partial class RoleName
-    {
-        public virtual string Name { get; set; }
-        public virtual string DisplayName { get; set; }
-        public virtual bool IsAdministrator { get; set; }
-
-        public virtual bool IsAuthenticated { get; set; }
-
-        public virtual bool IsGuest { get; set; }
-
-        public virtual bool IsRootRole { get; set; }
-
-        public virtual bool IsCollaboratorRole { get; set; }
-
-        public virtual bool IsProjectSystemRole { get; set; }
-
-        public virtual bool IsAccountSystemRole { get; set; }
-
-        public virtual bool IsSystemRole { get; set; }
     }
 
     public enum SchedulerTaskType
@@ -1404,6 +1378,9 @@ namespace Norbix.Sdk.Types.Hub;
 
         [DataMember]
         public virtual bool? RequireEmailVerification { get; set; }
+
+        [DataMember]
+        public virtual bool? RequireSignInEmailCode { get; set; }
     }
 
     [DataContract]
@@ -8240,6 +8217,9 @@ namespace Norbix.Sdk.Types.Hub;
 
         [DataMember]
         public virtual bool RequireEmailVerification { get; set; }
+
+        [DataMember]
+        public virtual bool RequireSignInEmailCode { get; set; }
     }
 
     [DataContract]
@@ -10536,6 +10516,9 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual string? ProjectId { get; set; }
 
         [DataMember]
+        public virtual string? ReporterId { get; set; }
+
+        [DataMember]
         public virtual SupportCaseKind Kind { get; set; }
 
         [DataMember]
@@ -11005,9 +10988,6 @@ namespace Norbix.Sdk.Types.Hub;
     {
         [DataMember]
         public virtual FunctionRefDto? FunctionRef { get; set; }
-
-        [DataMember]
-        public virtual string? RunAsUserId { get; set; }
 
         [DataMember]
         public virtual CodeInvocationType InvocationType { get; set; }
@@ -11487,6 +11467,13 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual string? Token { get; set; }
     }
 
+    [NorbixRoute("/{version}/account/stripe/end-trial", "POST")]
+    [DataContract]
+    public partial class EndManagedServiceTrial
+        : RequestBase, INorbixRequest<EmptyResponse>
+    {
+    }
+
     ///<summary>
     ///Get the account's current month costs: plan, extra usage, database clusters with their databases, add-ons, other regions.
     ///</summary>
@@ -11931,6 +11918,7 @@ namespace Norbix.Sdk.Types.Hub;
     }
 
     [NorbixRoute("/{version}/account/emails/onboarding/{Token}", "GET")]
+    [NorbixRoute("/v3/v3/account/emails/onboarding/{Token}", "GET")]
     [DataContract]
     public partial class OpenOnboardingEmailsLink
         : RequestBase, INorbixRequest<OnboardingEmailsResponse>, INorbixOptionalAuth
@@ -11940,6 +11928,7 @@ namespace Norbix.Sdk.Types.Hub;
     }
 
     [NorbixRoute("/{version}/account/emails/onboarding/{Token}", "POST")]
+    [NorbixRoute("/v3/v3/account/emails/onboarding/{Token}", "POST")]
     [DataContract]
     public partial class UseOnboardingEmailsLink
         : RequestBase, INorbixRequest<OnboardingEmailsResponse>, INorbixOptionalAuth
@@ -14926,7 +14915,7 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual CodeInvocationType InvocationType { get; set; }
 
         ///<summary>
-        ///The service user the function acts as (usr_…); omitted = you.
+        ///The service user the function acts as (usr_…); omitted = you. An AI service user (aisu_…) cannot be run as: an AI caller passes a service user of the project.
         ///</summary>
         [DataMember]
         public virtual string? RunAsUserId { get; set; }
@@ -17960,7 +17949,7 @@ namespace Norbix.Sdk.Types.Hub;
 
     [DataContract]
     public partial class ApplyDatabaseSchemaBundleResponse
-        : ResponseBase
+        : ResponseBase, IAiPartialResult
     {
         [DataMember]
         public virtual string? Tier { get; set; }
@@ -21538,6 +21527,11 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual bool? RequireEmailVerification { get; set; }
 
         ///<summary>
+        ///Setting = 'RequireSignInEmailCode': true = every password sign-in of this project's users also needs a 6-digit code sent to the login's e-mail address. The first sign-in call answers 401 CM-ERRORS-MEMBERSHIP-USERS-055 (meta.method = EmailCode, meta.sentTo); the second sends the same password plus meta.signInCode. Needs an e-mail integration. A login with no e-mail address is not asked. Default false.
+        ///</summary>
+        public virtual bool? RequireSignInEmailCode { get; set; }
+
+        ///<summary>
         ///Setting = 'UserVerificationCallback': your app's "confirm your e-mail" page (https://…, http only for localhost); the link is it + #token=…, and the page confirms the token. Empty = the admin portal page.
         ///</summary>
         public virtual string? VerificationCallback { get; set; }
@@ -24191,6 +24185,7 @@ namespace Norbix.Sdk.Types.Hub;
         : ResponseBase
     {
         public virtual bool LogsEnabled { get; set; }
+        public virtual string? StorageWarning { get; set; }
         public virtual List<SchedulerTaskRunDto> Runs { get; set; } = [];
     }
 
@@ -25856,6 +25851,10 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual ObjectFieldDto? Typegen_ObjectFieldDto { get; set; }
         public virtual ArrayFieldDto? Typegen_ArrayFieldDto { get; set; }
         public virtual JsonFieldDto? Typegen_JsonFieldDto { get; set; }
+    }
+
+    public partial interface IAiPartialResult
+    {
     }
 
     public partial interface INoSessionCookies

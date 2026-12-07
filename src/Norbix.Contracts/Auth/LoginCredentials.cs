@@ -23,6 +23,16 @@ public sealed class LoginCredentials
     public string? AccessToken { get; set; }
     public string? AccessTokenSecret { get; set; }
 
+    /// <summary>
+    /// The 6-digit code of the second sign-in step, for a project that asks for
+    /// an e-mailed code after the password. The first call (no code) throws
+    /// <see cref="NorbixSignInCodeException"/> (<see cref="NorbixSignInCodeKind.CodeNeeded"/>);
+    /// send the same user name and password again with the code. Sent as
+    /// <c>meta.signInCode</c>, next to anything in <see cref="Meta"/>; never as
+    /// a field of its own.
+    /// </summary>
+    public string? SignInCode { get; set; }
+
     public Dictionary<string, string>? Meta { get; set; }
 }
 

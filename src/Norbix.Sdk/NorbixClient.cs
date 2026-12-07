@@ -227,6 +227,14 @@ public sealed partial class NorbixApiClient : IDisposable, IAsyncDisposable
     /// <c>true</c>. See <see cref="NorbixClientOptions.OnSessionToken"/> for
     /// how a renewed token reaches the app.
     /// </summary>
+    /// <remarks>
+    /// A project that asks for an e-mailed code after the password answers the
+    /// first call with <see cref="NorbixSignInCodeException"/>
+    /// (<see cref="NorbixSignInCodeKind.CodeNeeded"/>, <c>SentTo</c>): nobody is
+    /// signed in yet. Call again with the same user name and password plus
+    /// <see cref="LoginCredentials.SignInCode"/>. The same call without a code
+    /// sends a new one. The SDK never keeps the credentials.
+    /// </remarks>
     public async Task<LoginResponse> LoginAsync(
         LoginCredentials credentials,
         CancellationToken cancellationToken = default)
@@ -241,13 +249,46 @@ public sealed partial class NorbixApiClient : IDisposable, IAsyncDisposable
                 Target = NorbixTarget.Api,
                 Path = "/auth",
                 Method = "POST",
-                Request = credentials,
+                Request = SignInBody(credentials),
                 PathParams = Array.Empty<string>(),
                 Scope = NorbixScope.Unauthenticated,
             },
             cancellationToken).ConfigureAwait(false);
 
         return response ?? new LoginResponse();
+    }
+
+    /// <summary>
+    /// The body of a password sign-in. With no code it is the caller's object,
+    /// as before. With a code it is a copy whose <c>meta</c> carries
+    /// <c>signInCode</c> next to the caller's own entries; the caller's object
+    /// and its <c>Meta</c> are left as they were.
+    /// </summary>
+    private static LoginCredentials SignInBody(LoginCredentials credentials)
+    {
+        if (string.IsNullOrEmpty(credentials.SignInCode))
+        {
+            if (credentials.SignInCode is null) return credentials;
+            // An empty code is "no code": keep it out of the body.
+            return Copy(credentials, credentials.Meta);
+        }
+
+        var meta = credentials.Meta is null
+            ? new Dictionary<string, string>()
+            : new Dictionary<string, string>(credentials.Meta);
+        meta["signInCode"] = credentials.SignInCode;
+        return Copy(credentials, meta);
+
+        static LoginCredentials Copy(LoginCredentials from, Dictionary<string, string>? meta) => new()
+        {
+            Provider = from.Provider,
+            UserName = from.UserName,
+            Password = from.Password,
+            RememberMe = from.RememberMe,
+            AccessToken = from.AccessToken,
+            AccessTokenSecret = from.AccessTokenSecret,
+            Meta = meta,
+        };
     }
 
     /// <summary>Source-generated partial — wires endpoint modules onto the client.</summary>

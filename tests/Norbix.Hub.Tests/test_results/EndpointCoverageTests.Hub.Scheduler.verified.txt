@@ -221,6 +221,7 @@
       ResponseType: GetSchedulerTaskRunsResponse,
       Response: {
         LogsEnabled: true,
+        StorageWarning: test-storageWarning,
         Runs: [
           {
             ExecutionIdentityIsDefault: false
