@@ -1,7 +1,7 @@
 ﻿{
   Target: Hub,
   Group: account,
-  Count: 139,
+  Count: 140,
   Endpoints: [
     {
       Target: Hub,
@@ -180,6 +180,31 @@
         Warnings: [
           test-string
         ],
+        ResponseStatus: {
+          IsSuccess: true
+        }
+      }
+    },
+    {
+      Target: Hub,
+      Group: account,
+      MethodName: EndManagedServiceTrialAsync,
+      RequestType: EndManagedServiceTrial,
+      HttpMethod: POST,
+      Path: /{version}/account/stripe/end-trial,
+      IsAccountScoped: false,
+      IsUnauthenticated: false,
+      Sent: {
+        Method: POST,
+        Path: /v2/account/stripe/end-trial,
+        Headers: {
+          Authorization: Bearer test-bearer,
+          norbix-account-id: test-account,
+          norbix-project-id: test-project
+        }
+      },
+      ResponseType: EmptyResponse,
+      Response: {
         ResponseStatus: {
           IsSuccess: true
         }

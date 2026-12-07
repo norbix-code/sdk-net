@@ -452,6 +452,44 @@ internal sealed class HttpTransport : INorbixTransport, IDisposable
         var message = Pick(first?.Message) ?? Pick(status?.Message) ?? $"Request failed (HTTP {statusCode})";
         var code = Pick(first?.ErrorCode) ?? Pick(status?.ErrorCode);
 
+        // A password sign-in that stopped at the second step (an e-mailed code
+        // after the password): HTTP 401 with one of five codes, at the top of
+        // responseStatus or in errors[]. `method` / `sentTo` travel in
+        // responseStatus.meta; an error's own meta is read too.
+        if (statusCode == 401)
+        {
+            var kind = NorbixErrorCodes.SignInCodeKindOf(status?.ErrorCode);
+            ResponseError? item = null;
+            if (kind is null && status?.Errors is { } errors)
+            {
+                foreach (var error in errors)
+                {
+                    kind = NorbixErrorCodes.SignInCodeKindOf(error.ErrorCode);
+                    if (kind is null) continue;
+                    item = error;
+                    break;
+                }
+            }
+
+            if (kind is { } signInCodeKind)
+            {
+                return new NorbixSignInCodeException(
+                    message,
+                    signInCodeKind,
+                    method: MetaValue("method"),
+                    sentTo: MetaValue("sentTo"),
+                    statusCode: statusCode,
+                    code: Pick(item?.ErrorCode) ?? Pick(status?.ErrorCode) ?? code,
+                    fieldErrors: status?.Errors,
+                    url: url,
+                    rawBody: raw,
+                    retryAfterSeconds: retryAfterSeconds);
+
+                string? MetaValue(string key) =>
+                    Pick(Find(status?.Meta, key)) ?? Pick(Find(item?.Meta, key));
+            }
+        }
+
         return new NorbixException(
             message,
             statusCode: statusCode,
@@ -460,6 +498,17 @@ internal sealed class HttpTransport : INorbixTransport, IDisposable
             url: url,
             rawBody: raw,
             retryAfterSeconds: retryAfterSeconds);
+
+        static string? Find(Dictionary<string, string>? meta, string key)
+        {
+            if (meta is null) return null;
+            if (meta.TryGetValue(key, out var exact)) return exact;
+            foreach (var pair in meta)
+            {
+                if (string.Equals(pair.Key, key, StringComparison.OrdinalIgnoreCase)) return pair.Value;
+            }
+            return null;
+        }
 
         static string? Pick(string? value) => string.IsNullOrEmpty(value) ? null : value;
     }

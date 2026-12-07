@@ -821,12 +821,14 @@
         Body: {
           code: test-code,
           codeVerifier: test-codeVerifier,
+          mode: test-mode,
           env: test-env
         }
       },
       ResponseType: SocialSignInTokenResponse,
       Response: {
         BearerToken: test-bearerToken,
+        SessionId: Guid_1,
         UserId: Guid_1,
         DisplayName: test-displayName,
         ExpiresAt: DateTime_1,
@@ -1658,12 +1660,14 @@
           rawNonce: test-rawNonce,
           givenName: test-givenName,
           familyName: test-familyName,
+          mode: test-mode,
           env: test-env
         }
       },
       ResponseType: SocialSignInTokenResponse,
       Response: {
         BearerToken: test-bearerToken,
+        SessionId: Guid_1,
         UserId: Guid_1,
         DisplayName: test-displayName,
         ExpiresAt: DateTime_1,

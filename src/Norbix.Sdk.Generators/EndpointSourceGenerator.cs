@@ -375,7 +375,8 @@ public sealed class EndpointSourceGenerator : IIncrementalGenerator
     private static bool IsBrowserNavigation(EndpointModel e) =>
         e.Routes.All(r =>
             r.Path == "/{version}/membership/auth/social/{Provider}"
-            || r.Path == "/{version}/membership/auth/social/{Provider}/callback/{ProjectId}/{Env}");
+            || r.Path == "/{version}/membership/auth/social/{Provider}/callback/{ProjectId}/{Env}"
+            || r.Path == "/{version}/membership/auth/social/{Provider}/callback/{Env}");
 
     // The trial waiting-list intake is called only by the norbix.ai website
     // server with a shared key header; it is not SDK surface.

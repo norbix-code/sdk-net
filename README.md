@@ -268,6 +268,42 @@ catch (NorbixException ex) when (ex.IsEmailNotVerified)
 - `VerifyEmailAddressAsync` refusals: `CM-ERRORS-MEMBERSHIP-USERS-051` (the link is invalid, expired, already used or replaced by a newer one) and `-049` (the link belongs to another environment).
 - `DatabaseIntegrationId` is optional on both requests; the default is the request environment's default integration.
 
+### Sign-in code
+
+A project can ask every password sign-in for a 6-digit code sent to the login's e-mail address (project setting `RequireSignInEmailCode`). There are no extra routes. The first `LoginAsync` call (right password, no code) throws `NorbixSignInCodeException` with `Kind = CodeNeeded`: nobody is signed in, a code is in the mailbox, and `SentTo` is the masked address to show. Send the same user name and password again with `SignInCode`. The same call without a code sends a new one (nothing new is sent within 30 seconds). A login with no e-mail address is not asked. The SDK never keeps the password: hold it in memory only while the code screen is open.
+
+```csharp
+try
+{
+    await client.LoginAsync(new() { UserName = "tom.baker@bookclub.example", Password = password });
+}
+catch (NorbixSignInCodeException ex) when (ex.Kind == NorbixSignInCodeKind.CodeNeeded)
+{
+    ShowCodeScreen(ex.SentTo); // "to•••@bookclub.example"
+}
+
+// later, with the code the user typed:
+var session = await client.LoginAsync(new()
+{
+    UserName = "tom.baker@bookclub.example",
+    Password = password,
+    SignInCode = "123456",
+});
+```
+
+| `Kind` | gateway code (HTTP 401) | what to do |
+| --- | --- | --- |
+| `CodeNeeded` | `CM-ERRORS-MEMBERSHIP-USERS-055` | ask for the code; `Method` is `EmailCode`, `SentTo` the masked address |
+| `WrongCode` | `…-056` | wrong, used or older than 10 minutes: let the user type again or ask for a new code |
+| `Locked` | `…-057` | five wrong codes: code sign-in is locked for 30 minutes |
+| `TooManyCodes` | `…-058` | five codes sent within 30 minutes: wait before asking for another |
+| `CannotSend` | `…-059` | the project cannot send the e-mail right now |
+
+- `NorbixSignInCodeException` is a `NorbixException`, so an older `catch (NorbixException)` keeps working; `StatusCode` is 401 and `Code` is the gateway code.
+- The five codes are constants: `NorbixErrorCodes.SignInCodeNeeded`, `SignInCodeWrong`, `SignInCodeLocked`, `SignInCodeTooMany`, `SignInCodeCannotSend`. `NorbixErrorCodes.IsSignInCode(exception)` is the same test for any `Exception`.
+- `SignInCode` is sent as `meta.signInCode`, next to anything you put in `Meta`. Without a code the request is the same as before.
+- Switch it on in the Hub (`Norbix.Hub`): `await hub.Membership.UpdateAuthorizationSettingsAsync(new() { Setting = "RequireSignInEmailCode", RequireSignInEmailCode = true });`. It is read back as `RequireSignInEmailCode` on the authorization settings. Saving is refused with `CM-ERRORS-MEMBERSHIP-USERS-060` when an environment has no default e-mail integration or e-mail + password sign-in is off.
+
 ## Configuration from Environment
 
 Any field you do not set on `NorbixClientOptions` is read from environment variables.
