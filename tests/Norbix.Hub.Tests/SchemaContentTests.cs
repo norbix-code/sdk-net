@@ -395,4 +395,33 @@ public sealed class SchemaContentTests
             Named("GetFileById")
         );
     }
+
+    [Test]
+    public async Task Get_file_copies_sends_the_integration_and_the_id_in_the_query()
+    {
+        using var fixture = Client();
+        fixture.Respond(
+            "/files/item/by-id/copies",
+            new
+            {
+                copies = new[]
+                {
+                    new
+                    {
+                        file = new { integrationId = IntegrationId, path = "sc_e2e/photos/cat_medium.png", isPublic = false },
+                        variant = "medium",
+                    },
+                },
+            }
+        );
+
+        var response = await fixture.Client.Files.GetFileCopiesAsync(
+            new GetFileCopies { FilesIntegrationId = IntegrationId, Id = "nbfl_0f8fad5b-d9cb-469f-a165-70867728950e" }
+        );
+
+        await Verifier.Verify(
+            new { Sent = fixture.LastRequest, Copies = response?.Copies.Select(c => new { c.File.Path, c.Variant }) },
+            Named("GetFileCopies")
+        );
+    }
 }

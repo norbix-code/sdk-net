@@ -1,7 +1,7 @@
 ﻿{
   Target: Api,
   Group: files,
-  Count: 24,
+  Count: 25,
   Endpoints: [
     {
       Target: Api,
@@ -160,6 +160,39 @@
         },
         IsPublic: true,
         PublicUrl: https://example.test/publicUrl,
+        ResponseStatus: {
+          IsSuccess: true
+        }
+      }
+    },
+    {
+      Target: Api,
+      Group: files,
+      MethodName: GetFileCopiesAsync,
+      RequestType: GetFileCopiesRequest,
+      HttpMethod: GET,
+      Path: /{version}/files/{filesIntegrationId}/by-id/{id}/copies,
+      PathParams: [
+        filesIntegrationId,
+        id
+      ],
+      IsAccountScoped: false,
+      IsUnauthenticated: false,
+      Sent: {
+        Method: GET,
+        Path: /v2/files/{guid}/by-id/{guid}/copies,
+        Query: ?env=test-env,
+        Headers: {
+          Authorization: Bearer test-bearer,
+          norbix-account-id: test-account,
+          norbix-project-id: test-project
+        }
+      },
+      ResponseType: GetFileCopiesResponse,
+      Response: {
+        Copies: [
+          {}
+        ],
         ResponseStatus: {
           IsSuccess: true
         }

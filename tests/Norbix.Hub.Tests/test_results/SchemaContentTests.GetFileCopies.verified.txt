@@ -1,0 +1,18 @@
+﻿{
+  Sent: {
+    Method: GET,
+    Path: /v2/files/item/by-id/copies,
+    Query: ?filesIntegrationId={guid}&id=nbfl_{guid},
+    Headers: {
+      Authorization: Bearer test-bearer,
+      norbix-account-id: test-account,
+      norbix-project-id: test-project
+    }
+  },
+  Copies: [
+    {
+      Path: sc_e2e/photos/cat_medium.png,
+      Variant: medium
+    }
+  ]
+}

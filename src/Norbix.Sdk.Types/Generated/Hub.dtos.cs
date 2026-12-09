@@ -1456,6 +1456,12 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual bool IsPublic { get; set; }
     }
 
+    public partial class FileCopyDto
+    {
+        public virtual FileResourceRefDto File { get; set; }
+        public virtual string Variant { get; set; }
+    }
+
     [DataContract]
     public partial class GroupDefinitionDto
         : TagDefinitionBaseDto
@@ -20422,6 +20428,27 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual FileResourceRefDto? File { get; set; }
         public virtual bool? IsPublic { get; set; }
         public virtual string? PublicUrl { get; set; }
+    }
+
+    [NorbixRoute("/{version}/files/item/by-id/copies", "GET")]
+    public partial class GetFileCopies
+        : CodeMashRequestBase, INorbixRequest<GetFileCopiesResponse>
+    {
+        ///<summary>
+        ///The files integration id the file is in, from get_files_integrations.
+        ///</summary>
+        public virtual string FilesIntegrationId { get; set; }
+
+        ///<summary>
+        ///The file id — nbfl_… as the Files endpoints return it, or its bare UUID.
+        ///</summary>
+        public virtual string Id { get; set; }
+    }
+
+    public partial class GetFileCopiesResponse
+        : ResponseBase
+    {
+        public virtual List<FileCopyDto> Copies { get; set; } = [];
     }
 
     public partial class GetFileResponse
