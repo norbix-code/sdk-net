@@ -1026,6 +1026,7 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual CodeFunctionSchedulerTaskRequest? Typegen_283_CodeFunctionSchedulerTaskRequest { get; set; }
         public virtual MarketplaceFunctionSchedulerTaskRequest? Typegen_284_MarketplaceFunctionSchedulerTaskRequest { get; set; }
         public virtual WorkflowSchedulerTaskRequest? Typegen_309_WorkflowSchedulerTaskRequest { get; set; }
+        public virtual WebhookSchedulerTaskRequest? Typegen_326_WebhookSchedulerTaskRequest { get; set; }
         public virtual AwsCloudWatchLoggingIntegrationRequest? Typegen_285_AwsCloudWatchLoggingIntegrationRequest { get; set; }
         public virtual AwsCloudWatchLoggingIntegrationDto? Typegen_286_AwsCloudWatchLoggingIntegrationDto { get; set; }
         public virtual AzureMonitorLogsLoggingIntegrationRequest? Typegen_324_AzureMonitorLogsLoggingIntegrationRequest { get; set; }
@@ -10306,6 +10307,43 @@ namespace Norbix.Sdk.Types.Hub;
     }
 
     [DataContract]
+    public partial class SchedulerTaskRunAnswerDto
+    {
+        [DataMember]
+        public virtual string? DestinationId { get; set; }
+
+        [DataMember]
+        public virtual int? StatusCode { get; set; }
+
+        [DataMember]
+        public virtual string? Body { get; set; }
+
+        [DataMember]
+        public virtual string? Detail { get; set; }
+
+        [DataMember]
+        public virtual int Try { get; set; }
+
+        [DataMember]
+        public virtual bool Delivered { get; set; }
+
+        [DataMember]
+        public virtual bool Final { get; set; }
+
+        [DataMember]
+        public virtual long? NextTryAtUnix { get; set; }
+
+        [DataMember]
+        public virtual long? DurationMs { get; set; }
+
+        [DataMember]
+        public virtual DateTime AtUtc { get; set; }
+
+        [DataMember]
+        public virtual long AtUnix { get; set; }
+    }
+
+    [DataContract]
     public partial class SchedulerTaskRunDto
     {
         [DataMember]
@@ -10337,6 +10375,9 @@ namespace Norbix.Sdk.Types.Hub;
 
         [DataMember]
         public virtual bool ExecutionIdentityIsDefault { get; set; }
+
+        [DataMember]
+        public virtual SchedulerTaskRunAnswerDto? Answer { get; set; }
     }
 
     public enum SchedulerTaskRunOutcome
@@ -24378,6 +24419,14 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual SchedulerTaskType Type { get; set; }
         public virtual CreateSmsCampaignRequest? Campaign { get; set; }
         public virtual string? DatabaseIntegrationId { get; set; }
+    }
+
+    public partial class WebhookSchedulerTaskRequest
+        : SchedulerTaskRequest
+    {
+        public virtual SchedulerTaskType Type { get; set; }
+        public virtual string? DestinationId { get; set; }
+        public virtual Dictionary<string, string>? Payload { get; set; }
     }
 
     public partial class WorkflowSchedulerTaskRequest
