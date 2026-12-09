@@ -208,10 +208,10 @@
           AttachmentFileIds: [
             test-string
           ],
+          TestOfIntegrationId: Guid_1,
           TemplateIsSystem: true,
           ViewId: Guid_1,
           CreatedOn: DateTime_1,
-          Language: test-language,
           ForceCampaignLanguage: false
         },
         ResponseStatus: {
@@ -1013,6 +1013,7 @@
         Items: [
           {}
         ],
+        CampaignId: Guid_1,
         ResponseStatus: {
           IsSuccess: true
         }
@@ -3005,6 +3006,7 @@
         Items: [
           {}
         ],
+        CampaignId: Guid_1,
         ResponseStatus: {
           IsSuccess: true
         }

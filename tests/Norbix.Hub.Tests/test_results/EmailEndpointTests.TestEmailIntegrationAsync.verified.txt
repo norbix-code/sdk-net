@@ -27,6 +27,7 @@
     Items: [
       {}
     ],
+    CampaignId: Guid_1,
     ResponseStatus: {
       IsSuccess: true
     }
