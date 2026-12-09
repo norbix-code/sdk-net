@@ -1,0 +1,24 @@
+﻿{
+  Method: POST,
+  Path: /v2/scheduler/tasks,
+  Headers: {
+    Authorization: Bearer test-bearer,
+    Content-Type: application/json; charset=utf-8,
+    norbix-account-id: test-account,
+    norbix-project-id: test-project
+  },
+  Body: {
+    name: Nightly cleanup call,
+    cron: 0 4 * * *,
+    initiatorUserId: usr_service_1,
+    isEnabled: true,
+    stopOnError: false,
+    task: {
+      type: webhookCall,
+      destinationId: whd_5tR8nW2qLx7KcV4mZ9pB3j,
+      payload: {
+        job: cleanup
+      }
+    }
+  }
+}
