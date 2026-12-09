@@ -565,6 +565,9 @@ namespace Norbix.Sdk.Types.Api;
         [DataMember]
         public virtual string CollectionName { get; set; }
 
+        ///<summary>
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+        ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
 
@@ -592,6 +595,9 @@ namespace Norbix.Sdk.Types.Api;
         [DataMember]
         public virtual string Id { get; set; }
 
+        ///<summary>
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+        ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
 
@@ -610,6 +616,9 @@ namespace Norbix.Sdk.Types.Api;
         [DataMember]
         public virtual string CollectionName { get; set; }
 
+        ///<summary>
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+        ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
 
@@ -637,6 +646,9 @@ namespace Norbix.Sdk.Types.Api;
         [DataMember]
         public virtual string CollectionName { get; set; }
 
+        ///<summary>
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+        ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
 
@@ -661,6 +673,9 @@ namespace Norbix.Sdk.Types.Api;
         [DataMember]
         public virtual string Id { get; set; }
 
+        ///<summary>
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+        ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
     }
@@ -676,6 +691,9 @@ namespace Norbix.Sdk.Types.Api;
         [DataMember]
         public virtual string CollectionName { get; set; }
 
+        ///<summary>
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+        ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
 
@@ -709,6 +727,9 @@ namespace Norbix.Sdk.Types.Api;
         [DataMember]
         public virtual string AggregateId { get; set; }
 
+        ///<summary>
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+        ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
 
@@ -736,6 +757,9 @@ namespace Norbix.Sdk.Types.Api;
         [DataMember]
         public virtual string Id { get; set; }
 
+        ///<summary>
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+        ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
 
@@ -763,6 +787,9 @@ namespace Norbix.Sdk.Types.Api;
         [DataMember]
         public virtual string CollectionName { get; set; }
 
+        ///<summary>
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+        ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
 
@@ -796,6 +823,9 @@ namespace Norbix.Sdk.Types.Api;
         [DataMember]
         public virtual string CollectionName { get; set; }
 
+        ///<summary>
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+        ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
 
@@ -838,6 +868,9 @@ namespace Norbix.Sdk.Types.Api;
         [DataMember]
         public virtual string CollectionName { get; set; }
 
+        ///<summary>
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+        ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
 
@@ -856,6 +889,9 @@ namespace Norbix.Sdk.Types.Api;
         [DataMember]
         public virtual string CollectionName { get; set; }
 
+        ///<summary>
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+        ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
 
@@ -877,6 +913,9 @@ namespace Norbix.Sdk.Types.Api;
         [DataMember]
         public virtual string Id { get; set; }
 
+        ///<summary>
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+        ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
 
@@ -895,6 +934,9 @@ namespace Norbix.Sdk.Types.Api;
         [DataMember]
         public virtual string CollectionName { get; set; }
 
+        ///<summary>
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+        ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
 
@@ -925,6 +967,9 @@ namespace Norbix.Sdk.Types.Api;
         [DataMember]
         public virtual string Id { get; set; }
 
+        ///<summary>
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+        ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
 
@@ -994,6 +1039,9 @@ namespace Norbix.Sdk.Types.Api;
         [DataMember]
         public virtual string TaxonomyName { get; set; }
 
+        ///<summary>
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+        ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
     }
@@ -1021,6 +1069,9 @@ namespace Norbix.Sdk.Types.Api;
         [DataMember]
         public virtual bool IncludeTerms { get; set; }
 
+        ///<summary>
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+        ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
     }
@@ -1054,6 +1105,9 @@ namespace Norbix.Sdk.Types.Api;
         [DataMember]
         public virtual string ParentId { get; set; }
 
+        ///<summary>
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+        ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
 
@@ -1090,6 +1144,9 @@ namespace Norbix.Sdk.Types.Api;
         [DataMember]
         public virtual string TaxonomyName { get; set; }
 
+        ///<summary>
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+        ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
 
@@ -1135,6 +1192,9 @@ namespace Norbix.Sdk.Types.Api;
         [DataMember]
         public virtual int? Depth { get; set; }
 
+        ///<summary>
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+        ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
     }
@@ -1860,7 +1920,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string NewPassword { get; set; }
 
         ///<summary>
-        ///Database integration id. Optional — defaults to the request environment's default integration.
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
@@ -1887,7 +1947,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string NewPassword { get; set; }
 
         ///<summary>
-        ///Database integration id. Optional — defaults to the request environment's default integration.
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
@@ -1945,7 +2005,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string Email { get; set; }
 
         ///<summary>
-        ///Database integration id. Optional — defaults to the request environment's default integration.
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
@@ -2037,7 +2097,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string Token { get; set; }
 
         ///<summary>
-        ///Database integration id. Optional — defaults to the request environment's default integration.
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
@@ -2058,7 +2118,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string Id { get; set; }
 
         ///<summary>
-        ///Database integration id. Optional — defaults to the request environment's default integration.
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
@@ -2085,7 +2145,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string Id { get; set; }
 
         ///<summary>
-        ///Database integration id. Optional — defaults to the request environment's default integration.
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
@@ -2106,7 +2166,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string Id { get; set; }
 
         ///<summary>
-        ///Database integration id. Optional — defaults to the request environment's default integration.
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
@@ -2217,7 +2277,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string Id { get; set; }
 
         ///<summary>
-        ///Database integration id. Optional — defaults to the project's default integration.
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
@@ -2244,7 +2304,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string Id { get; set; }
 
         ///<summary>
-        ///Database integration id. Optional — defaults to the request environment's default integration.
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
@@ -2265,7 +2325,7 @@ namespace Norbix.Sdk.Types.Api;
         : CodeMashListPaginationRequestBase, INorbixRequest<GetUsersResponse>
     {
         ///<summary>
-        ///Database integration id. Optional — defaults to the request environment's default integration.
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
@@ -2406,7 +2466,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual List<string>? Roles { get; set; }
 
         ///<summary>
-        ///Database integration id. Optional — defaults to the request environment's default integration.
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
@@ -2444,6 +2504,9 @@ namespace Norbix.Sdk.Types.Api;
     {
         public virtual string UserId { get; set; }
         public virtual string AuthId { get; set; }
+        ///<summary>
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+        ///</summary>
         public virtual string? DatabaseIntegrationId { get; set; }
     }
 
@@ -2557,7 +2620,7 @@ namespace Norbix.Sdk.Types.Api;
         : CodeMashRequestBase
     {
         ///<summary>
-        ///Database integration id. Optional — defaults to the request environment's default integration.
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
@@ -2652,7 +2715,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual List<string>? Roles { get; set; }
 
         ///<summary>
-        ///Database integration id. Optional — defaults to the request environment's default integration.
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
@@ -2864,7 +2927,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string Id { get; set; }
 
         ///<summary>
-        ///Database integration id. Optional — defaults to the request environment's default integration.
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
@@ -2917,7 +2980,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual Dictionary<string, HashSet<String>>? BlockedTags { get; set; }
 
         ///<summary>
-        ///Database integration id. Optional — defaults to the project's default integration.
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
@@ -3659,6 +3722,9 @@ namespace Norbix.Sdk.Types.Api;
         public virtual List<string>? AttachmentFileIds { get; set; }
 
         [DataMember]
+        public virtual string? TestOfIntegrationId { get; set; }
+
+        [DataMember]
         public virtual bool TemplateIsSystem { get; set; }
     }
 
@@ -3691,6 +3757,9 @@ namespace Norbix.Sdk.Types.Api;
 
         [DataMember]
         public virtual CampaignOutcomeDto? Outcome { get; set; }
+
+        [DataMember]
+        public virtual string? TestOfIntegrationId { get; set; }
     }
 
     public enum EmailRecipientField
@@ -6396,7 +6465,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string UserId { get; set; }
 
         ///<summary>
-        ///Database integration id. Optional — defaults to the request environment's default integration.
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         public virtual string? DatabaseIntegrationId { get; set; }
     }
@@ -6642,7 +6711,11 @@ namespace Norbix.Sdk.Types.Api;
         ///</summary>
         public virtual string CollectionName { get; set; }
 
+        ///<summary>
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+        ///</summary>
         public virtual string? DatabaseIntegrationId { get; set; }
+
         ///<summary>
         ///The CSV delimiter used at upload time.
         ///</summary>
@@ -6667,6 +6740,9 @@ namespace Norbix.Sdk.Types.Api;
         ///</summary>
         public virtual string Id { get; set; }
 
+        ///<summary>
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+        ///</summary>
         public virtual string? DatabaseIntegrationId { get; set; }
     }
 
@@ -6682,6 +6758,9 @@ namespace Norbix.Sdk.Types.Api;
         ///</summary>
         public virtual string Id { get; set; }
 
+        ///<summary>
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+        ///</summary>
         public virtual string? DatabaseIntegrationId { get; set; }
     }
 
@@ -6698,6 +6777,9 @@ namespace Norbix.Sdk.Types.Api;
     public partial class GetCollectionImports
         : CodeMashListPaginationRequestBase, INorbixRequest<GetCollectionImportsResponse>
     {
+        ///<summary>
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+        ///</summary>
         public virtual string? DatabaseIntegrationId { get; set; }
     }
 
@@ -6738,6 +6820,9 @@ namespace Norbix.Sdk.Types.Api;
         [DataMember]
         public virtual EmailCampaignRequest Campaign { get; set; }
 
+        ///<summary>
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+        ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
 
@@ -6759,6 +6844,9 @@ namespace Norbix.Sdk.Types.Api;
         [DataMember]
         public virtual string Id { get; set; }
 
+        ///<summary>
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+        ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
     }
@@ -6795,7 +6883,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string Id { get; set; }
 
         ///<summary>
-        ///Optional. Omit to use the project default database integration (resolved per environment).
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         public virtual string? DatabaseIntegrationId { get; set; }
     }
@@ -6813,7 +6901,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string Id { get; set; }
 
         ///<summary>
-        ///Optional. Omit to use the project default database integration (resolved per environment).
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         public virtual string? DatabaseIntegrationId { get; set; }
 
@@ -6857,7 +6945,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string NotificationId { get; set; }
 
         ///<summary>
-        ///Optional. Omit to use the project default database integration (resolved per environment).
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         public virtual string? DatabaseIntegrationId { get; set; }
     }
@@ -6886,7 +6974,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string BatchId { get; set; }
 
         ///<summary>
-        ///Optional. Omit to use the project default database integration (resolved per environment).
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         public virtual string? DatabaseIntegrationId { get; set; }
     }
@@ -6912,7 +7000,7 @@ namespace Norbix.Sdk.Types.Api;
         : CodeMashListPaginationRequestBase, INorbixRequest<GetEmailCampaignsResponse>
     {
         ///<summary>
-        ///Optional. When omitted, the project's default database integration is used (resolved server-side from the project state).
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         public virtual string? DatabaseIntegrationId { get; set; }
 
@@ -6961,7 +7049,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string Id { get; set; }
 
         ///<summary>
-        ///Optional. Omit to use the project default database integration (resolved per environment).
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         public virtual string? DatabaseIntegrationId { get; set; }
     }
@@ -7017,7 +7105,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string Id { get; set; }
 
         ///<summary>
-        ///Optional. Omit to use the project default database integration (resolved per environment).
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
@@ -7082,7 +7170,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string Id { get; set; }
 
         ///<summary>
-        ///Optional. Omit to use the project default database integration (resolved per environment).
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
@@ -7106,7 +7194,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string CampaignBatchId { get; set; }
 
         ///<summary>
-        ///Optional. Omit to use the project default database integration (resolved per environment).
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         public virtual string? DatabaseIntegrationId { get; set; }
     }
@@ -7372,6 +7460,9 @@ namespace Norbix.Sdk.Types.Api;
         [DataMember]
         public virtual PushCampaignRequest Campaign { get; set; }
 
+        ///<summary>
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+        ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
 
@@ -7397,7 +7488,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string Id { get; set; }
 
         ///<summary>
-        ///Optional database integration id; omit to use the project's default.
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
@@ -7416,7 +7507,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string Id { get; set; }
 
         ///<summary>
-        ///Optional database integration id; omit to use the project's default.
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         public virtual string? DatabaseIntegrationId { get; set; }
     }
@@ -7436,7 +7527,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual PushCampaignRequest Campaign { get; set; }
 
         ///<summary>
-        ///Optional. When omitted, the default database integration for the request's environment is used.
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
@@ -7461,7 +7552,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string Id { get; set; }
 
         ///<summary>
-        ///Optional database integration id; omit to use the project's default.
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         public virtual string? DatabaseIntegrationId { get; set; }
 
@@ -7500,7 +7591,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string NotificationId { get; set; }
 
         ///<summary>
-        ///Optional database integration id; omit to use the project's default.
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         public virtual string? DatabaseIntegrationId { get; set; }
     }
@@ -7529,7 +7620,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string BatchId { get; set; }
 
         ///<summary>
-        ///Optional database integration id; omit to use the project's default.
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         public virtual string? DatabaseIntegrationId { get; set; }
     }
@@ -7555,7 +7646,7 @@ namespace Norbix.Sdk.Types.Api;
         : CodeMashListPaginationRequestBase, INorbixRequest<GetPushCampaignsResponse>
     {
         ///<summary>
-        ///Optional database integration id; omit to use the project's default.
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         public virtual string? DatabaseIntegrationId { get; set; }
 
@@ -7594,7 +7685,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string Id { get; set; }
 
         ///<summary>
-        ///Optional database integration id; omit to use the project's default.
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         public virtual string? DatabaseIntegrationId { get; set; }
     }
@@ -7666,7 +7757,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string Id { get; set; }
 
         ///<summary>
-        ///Optional. Omit to use the project default database integration (resolved per environment).
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
@@ -7731,7 +7822,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string Id { get; set; }
 
         ///<summary>
-        ///Optional database integration id; omit to use the project's default.
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
@@ -7755,7 +7846,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string CampaignBatchId { get; set; }
 
         ///<summary>
-        ///Optional database integration id; omit to use the project's default.
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         public virtual string? DatabaseIntegrationId { get; set; }
     }
@@ -7781,7 +7872,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string TemplateId { get; set; }
 
         ///<summary>
-        ///Optional. Omit to use the project default database integration (resolved per environment).
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
@@ -7854,7 +7945,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string Id { get; set; }
 
         ///<summary>
-        ///Optional. Omit to use the project default database integration (resolved per environment).
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         public virtual string? DatabaseIntegrationId { get; set; }
     }
@@ -7872,7 +7963,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string Id { get; set; }
 
         ///<summary>
-        ///Optional. Omit to use the project default database integration (resolved per environment).
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         public virtual string? DatabaseIntegrationId { get; set; }
     }
@@ -7890,7 +7981,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string? Id { get; set; }
 
         ///<summary>
-        ///Optional. Omit to use the project default database integration (resolved per environment).
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         public virtual string? DatabaseIntegrationId { get; set; }
     }
@@ -7924,7 +8015,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string NotificationId { get; set; }
 
         ///<summary>
-        ///Optional. Omit to use the project default database integration (resolved per environment).
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         public virtual string? DatabaseIntegrationId { get; set; }
     }
@@ -7953,7 +8044,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string BatchId { get; set; }
 
         ///<summary>
-        ///Optional. Omit to use the project default database integration (resolved per environment).
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         public virtual string? DatabaseIntegrationId { get; set; }
     }
@@ -7979,7 +8070,7 @@ namespace Norbix.Sdk.Types.Api;
         : CodeMashListPaginationRequestBase, INorbixRequest<GetSmsCampaignsResponse>
     {
         ///<summary>
-        ///Optional. Omit to use the project default database integration (resolved per environment).
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         public virtual string? DatabaseIntegrationId { get; set; }
 
@@ -8023,7 +8114,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string Id { get; set; }
 
         ///<summary>
-        ///Optional. Omit to use the project default database integration (resolved per environment).
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         public virtual string? DatabaseIntegrationId { get; set; }
     }
@@ -8078,7 +8169,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string Id { get; set; }
 
         ///<summary>
-        ///Optional. Omit to use the project default database integration (resolved per environment).
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         [DataMember]
         public virtual string? DatabaseIntegrationId { get; set; }
@@ -8141,7 +8232,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string Id { get; set; }
 
         ///<summary>
-        ///Optional. Omit to use the project default database integration (resolved per environment).
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         public virtual string? DatabaseIntegrationId { get; set; }
     }
@@ -8164,7 +8255,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string CampaignBatchId { get; set; }
 
         ///<summary>
-        ///Optional. Omit to use the project default database integration (resolved per environment).
+        ///Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
         ///</summary>
         public virtual string? DatabaseIntegrationId { get; set; }
     }
