@@ -1306,6 +1306,30 @@ namespace Norbix.Sdk.Types.Api;
     ///<summary>
     ///Files
     ///</summary>
+    [NorbixRoute("/{version}/files/{filesIntegrationId}/by-id/{id}/copies", "GET")]
+    [DataContract]
+    public partial class GetFileCopiesRequest
+        : CodeMashRequestBase, INorbixRequest<GetFileCopiesResponse>
+    {
+        [DataMember]
+        public virtual string FilesIntegrationId { get; set; }
+
+        ///<summary>
+        ///The original's file id — nbfl_…, or its bare UUID.
+        ///</summary>
+        [DataMember]
+        public virtual string Id { get; set; }
+    }
+
+    public partial class GetFileCopiesResponse
+        : ResponseBase
+    {
+        public virtual List<FileCopyDto> Copies { get; set; } = [];
+    }
+
+    ///<summary>
+    ///Files
+    ///</summary>
     [NorbixRoute("/{version}/files/{filesIntegrationId}/content", "GET")]
     [DataContract]
     public partial class GetFileContentRequest
@@ -3337,6 +3361,12 @@ namespace Norbix.Sdk.Types.Api;
 
         [DataMember(Order=6)]
         public virtual bool IsPublic { get; set; }
+    }
+
+    public partial class FileCopyDto
+    {
+        public virtual FileResourceRefDto File { get; set; }
+        public virtual string Variant { get; set; }
     }
 
     public partial interface IHasEnv

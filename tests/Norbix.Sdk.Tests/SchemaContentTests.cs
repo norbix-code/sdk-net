@@ -493,4 +493,41 @@ public sealed class SchemaContentTests
             Named("GetFileById")
         );
     }
+
+    [Test]
+    public async Task Get_file_copies_reads_the_copies_path_and_the_variant()
+    {
+        using var fixture = NorbixTestFixture.Create();
+        fixture.Respond(
+            "/by-id/nbfl_0f8fad5b-d9cb-469f-a165-70867728950e/copies",
+            new
+            {
+                copies = new[]
+                {
+                    new
+                    {
+                        file = new { integrationId = IntegrationId, path = "sc_e2e/photos/cat_medium.png", isPublic = false },
+                        variant = "medium",
+                    },
+                },
+            }
+        );
+
+        var response = await fixture.Client.Files.GetFileCopiesAsync(
+            new GetFileCopiesRequest
+            {
+                FilesIntegrationId = IntegrationId,
+                Id = "nbfl_0f8fad5b-d9cb-469f-a165-70867728950e",
+            }
+        );
+
+        await Verifier.Verify(
+            new
+            {
+                Sent = fixture.LastRequest,
+                Copies = response?.Copies.Select(c => new { c.File.Path, c.Variant }),
+            },
+            Named("GetFileCopies")
+        );
+    }
 }

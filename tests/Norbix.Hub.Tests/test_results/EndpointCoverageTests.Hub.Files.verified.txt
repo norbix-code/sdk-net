@@ -1,7 +1,7 @@
 ﻿{
   Target: Hub,
   Group: files,
-  Count: 27,
+  Count: 28,
   Endpoints: [
     {
       Target: Hub,
@@ -158,6 +158,35 @@
         },
         IsPublic: true,
         PublicUrl: https://example.test/publicUrl,
+        ResponseStatus: {
+          IsSuccess: true
+        }
+      }
+    },
+    {
+      Target: Hub,
+      Group: files,
+      MethodName: GetFileCopiesAsync,
+      RequestType: GetFileCopies,
+      HttpMethod: GET,
+      Path: /{version}/files/item/by-id/copies,
+      IsAccountScoped: false,
+      IsUnauthenticated: false,
+      Sent: {
+        Method: GET,
+        Path: /v2/files/item/by-id/copies,
+        Query: ?filesIntegrationId={guid}&id={guid}&env=test-env,
+        Headers: {
+          Authorization: Bearer test-bearer,
+          norbix-account-id: test-account,
+          norbix-project-id: test-project
+        }
+      },
+      ResponseType: GetFileCopiesResponse,
+      Response: {
+        Copies: [
+          {}
+        ],
         ResponseStatus: {
           IsSuccess: true
         }

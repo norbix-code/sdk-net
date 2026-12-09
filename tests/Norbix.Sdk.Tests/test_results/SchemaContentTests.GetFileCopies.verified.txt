@@ -1,0 +1,16 @@
+﻿{
+  Sent: {
+    Method: GET,
+    Path: /v2/files/{guid}/by-id/nbfl_{guid}/copies,
+    Headers: {
+      Authorization: Bearer test-api-key,
+      norbix-project-id: test-project
+    }
+  },
+  Copies: [
+    {
+      Path: sc_e2e/photos/cat_medium.png,
+      Variant: medium
+    }
+  ]
+}

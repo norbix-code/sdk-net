@@ -559,7 +559,7 @@ public sealed class OrdersController(NorbixApiClient norbix) : ControllerBase
 
 The public endpoint surface is generated from gateway DTOs at compile time. The test snapshots in `tests/Norbix.Sdk.Tests/test_results` verify every generated module by sending a request and deserializing a representative response.
 
-### API — project-scoped data (100 endpoints)
+### API — project-scoped data (101 endpoints)
 
 | Module | Endpoints | Description |
 | --- | ---: | --- |
@@ -567,13 +567,13 @@ The public endpoint surface is generated from gateway DTOs at compile time. The 
 | `code` | 4 | Beta: workflows for a signed-in project user — the waiting inbox (`GetCodeWorkflowWaitingRunsAsync`), `ResumeCodeWorkflowRunAsync`, and the signed resume links (`OpenCodeWorkflowResumeLinkAsync`, `UseCodeWorkflowResumeLinkAsync` — no key needed, the link's token is the key). See [Workflows (beta)](#workflows-beta). |
 | `database` | 22 | Collection CRUD (`FindAsync`, `FindOneAsync`, `FindOwnAsync`, insert / update / replace / delete one or many), count, distinct, aggregate, saved aggregate execution (`ExecuteAggregateAsync`), `ChangeResponsibilityAsync`, schema reads, taxonomy and term reads (`FindTermsAsync`, `FindTermsChildrenAsync`, `FindTaxonomyTreeAsync`, `FindTermTreeAsync`, `FindMergedTermTreeAsync`). |
 | `echo` | 1 | Smoke-test echo endpoint. |
-| `files` | 13 | List, info, signed URL, upload URL + commit, download, delete one / many, public links, and a file by its stored id (`GetFileByIdAsync`). |
+| `files` | 14 | List, info, signed URL, upload URL + commit, download, delete one / many, public links, a file by its stored id (`GetFileByIdAsync`), and the resized copies Norbix made of a picture (`GetFileCopiesAsync`). |
 | `logs` | 1 | `WriteLogsAsync` sends your app's own log entries to the project's logs: 1–100 `WriteLogEntry` per call (`Title` up to 200 characters; optional `Level` `information` / `warning` / `error`, `Message`, `EventCode` stored as `app:<code>`, `CorrelationId`, `Timestamp`, `Meta` up to 20 keys). It answers `Accepted` at once — the entries are queued. Over the project's per-minute quota it throws `NorbixException` with `HttpStatus` 429 and `CM-ERRORS-LOGGING-003`; `RetryAfterSeconds` says how many seconds to wait before sending again (the SDK never resends a POST itself); `CM-ERRORS-LOGGING-002` means the Logs module is off. |
 | `membership` | 20 | User CRUD, registration, preferences, roles, and permissions; social sign-in (`ExchangeSocialSignInCodeAsync`) and linking a social account (`StartLinkIdentityAsync`, `LinkIdentityAsync`); e-mail address verification (`VerifyEmailAddressAsync`, `ResendEmailAddressVerificationAsync`). `GetUserAiPlanAsync` (`UserId`) reads the AI plan a user gets from their roles. See [Social sign-in](#social-sign-in) and [E-mail address verification](#e-mail-address-verification). |
 | `payments` | 4 | Payment orders and checkout: `CreatePaymentOrderAsync`, `GetPaymentOrderAsync`, `GetPaymentOrdersAsync`, `StartPaymentCheckoutAsync`. See [Payment orders and checkout](#payment-orders-and-checkout). |
 | `public` | 3 | The project's public config, legal documents and brand logo / icon, read by the Admin Portal before sign-in with no credentials (`GetPublicProjectConfigAsync`, `GetPublicProjectLegalAsync`, `GetPublicProjectBrandAssetAsync`). See [docs/hub/project.md](./docs/hub/project.md#public-config-and-legal-no-sign-in). |
 
-### Hub — project & account configuration (523 endpoints)
+### Hub — project & account configuration (524 endpoints)
 
 | Module | Endpoints | Description |
 | --- | ---: | --- |
@@ -583,7 +583,7 @@ The public endpoint surface is generated from gateway DTOs at compile time. The 
 | `database` | 73 | Database is always on (no enable or disable method); schemas with drafts, versions and diff, publish, rename, settings, list settings, embed (`UpdateDatabaseSchemaEmbedAsync`) and `ApplyDatabaseSchemaBundleAsync`; collection records from the dashboard (`FindRecordsAsync`, `InsertRecordAsync`, `UpdateManyRecordsAsync`, `AggregateRecordsAsync`, `SeedCollectionRecordsAsync`, `GetCollectionIndexesAsync`, …); taxonomies and terms with trees (`GetDatabaseTaxonomyTreeAsync`, `GetDatabaseTaxonomyTermTreeAsync`, `GetDatabaseMergedTermTreeAsync`); schema triggers; database integrations (including `GetAllowedFlexTiersAsync`, `TestDatabaseIntegrationAsync`, `RevealManagedFlexConnectionStringAsync`); saved aggregates (`TestDatabaseAggregateAsync`); collection imports.; `GetNetworkAddressesAsync` (`RegionCode` optional) lists the IP addresses Norbix connects to databases from, per region — add them to your MongoDB Atlas IP access list for a connection-string integration. |
 | `echo` | 1 | Smoke-test echo endpoint. |
 | `email` | 2 | Public e-mail link endpoints: `OneClickUnsubscribeAsync` and `GetEmailPreferencesByLinkAsync` (reads the marketing preferences behind a signed unsubscribe link; pass the link's `Token`). Both are public links: they work on a client with no API key (the key is sent only when there is one), like the three `Preview*NotificationAsync` methods. |
-| `files` | 23 | File storage integrations, triggers, public links, a file by its stored id (`GetFileByIdAsync`), and module settings. |
+| `files` | 24 | File storage integrations, triggers, public links, a file by its stored id (`GetFileByIdAsync`), the resized copies of a picture (`GetFileCopiesAsync`), and module settings. |
 | `integrations` | 5 | Shared integration helpers: saved secrets of any integration (`GetIntegrationSecretsAsync` — key, field, `IsSet`, `IsOptional`, never a value; `RemoveIntegrationSecretsAsync` removes optional keys, a needed key answers `CM-ERRORS-SECRETS-012`), quick connect (`GetQuickConnectProvidersAsync`, `GetIntegrationConnectTargetsAsync`) and the keyless cloud setup (`GetKeylessIntegrationSetupAsync` — `Module` files / email / code, `Cloud` azure / aws / google, optional `IntegrationId`; returns the integration id, issuer, subject, audience, `Available` / `UnavailableReason`, the setup script and `Templates`). See [Keyless cloud connections](#keyless-cloud-connections). |
 | `logs` | 15 | Module on / off, the log list (`GetLogsAsync`), one entry by id (`GetLogAsync`), one flow by correlation id (`GetLogsByCorrelationIdAsync`), `CleanLogsAsync`, log settings, and logging integrations (MongoDB, Datadog, AWS CloudWatch, …). After saving an integration call `TestLoggingIntegrationAsync`: nothing is delivered to an integration until its last test passed. |
 | `membership` | 49 | Roles, policies, users, preferences, integrations, triggers. Membership is always on (no enable or disable method); sign-in integrations have no default. `GetUserAiPlanAsync` (`UserId`) reads the AI plan one user gets from their roles (plans are given by role in the project's AI plans). |
@@ -899,6 +899,19 @@ Console.WriteLine($"{file!.File!.Path} public={file.IsPublic} url={file.PublicUr
 
 File ids are stable now (the same id on every listing, `info`, upload commit and
 by-id read).
+
+**The copies of a picture.** `images.resize` saves resized copies of a picture.
+List them by the original's id — each copy has its file (id, path, size) and
+`Variant` (which copy it is, e.g. `medium`). Read-only: deleting the file
+deletes its copies.
+
+```csharp
+// Api: GET /{version}/files/{filesIntegrationId}/by-id/{id}/copies
+var copies = await client.Files.GetFileCopiesAsync(new GetFileCopiesRequest { FilesIntegrationId = integrationId, Id = "nbfl_…" });
+// Hub: GET /{version}/files/item/by-id/copies?filesIntegrationId=…&id=…
+var same = await hub.Files.GetFileCopiesAsync(new GetFileCopies { FilesIntegrationId = integrationId, Id = "nbfl_…" });
+foreach (var c in copies!.Copies) Console.WriteLine($"{c.Variant}: {c.File.Path}");
+```
 
 **Terms carry a slug.** `TermDto.Slug` / `TermTreeDto.Slug` is the URL-safe
 name (`"Côte d'Ivoire"` → `cote-d-ivoire`), unique inside the taxonomy. The
