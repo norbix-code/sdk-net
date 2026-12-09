@@ -9,7 +9,8 @@ namespace Norbix.Hub.Tests;
 /// <summary>
 /// <c>POST /scheduler/tasks</c> takes a polymorphic body twice over: the
 /// <c>task</c> is picked by its <c>type</c> discriminator (email, SMS and
-/// push campaigns, <c>CodeFunctionalCall</c>, <c>WorkflowCall</c>, …), and an
+/// push campaigns, <c>CodeFunctionalCall</c>, <c>WorkflowCall</c>,
+/// <c>WebhookCall</c>, …), and an
 /// email task's <c>campaign</c> is picked by
 /// its <c>source</c> discriminator (all users, named users, a collection, …).
 /// <see cref="SaveSchedulerTaskRequest.Task"/> is typed as the base
@@ -169,5 +170,100 @@ public sealed class SchedulerBodyVariantTests
         );
 
         await Verifier.Verify(sent, VerifyConfig.VerifySettings);
+    }
+
+    /// <summary>
+    /// A "Webhook call" task: the webhook destination and the string payload
+    /// (gateway <c>Hub.Scheduler/Tasks/Save.Webhook.cs</c>) reach the wire
+    /// under <c>task</c> with type <c>WebhookCall</c>:
+    /// <c>{"type":"WebhookCall","destinationId":"whd_…","payload":{"job":"cleanup"}}</c>.
+    /// </summary>
+    [Test]
+    public async Task Save_webhook_call_task_carries_the_destination_and_payload()
+    {
+        var sent = await SendAsync(client =>
+            client.Scheduler.SaveSchedulerTaskAsync(
+                new SaveSchedulerTaskRequest
+                {
+                    Name = "Nightly cleanup call",
+                    Cron = "0 4 * * *",
+                    InitiatorUserId = "usr_service_1",
+                    IsEnabled = true,
+                    StopOnError = false,
+                    Task = new WebhookSchedulerTaskRequest
+                    {
+                        Type = SchedulerTaskType.WebhookCall,
+                        DestinationId = "whd_5tR8nW2qLx7KcV4mZ9pB3j",
+                        Payload = new Dictionary<string, string> { ["job"] = "cleanup" },
+                    },
+                }
+            )
+        );
+
+        await Verifier.Verify(sent, VerifyConfig.VerifySettings);
+    }
+
+    /// <summary>
+    /// A <c>WebhookCall</c> task's run carries the receiver's answer
+    /// (gateway <c>Contracts/Scheduler/SchedulerTaskRunDto.cs</c>,
+    /// <c>SchedulerTaskRunAnswerDto</c>): <c>GET /scheduler/tasks/{id}/runs</c>
+    /// reads it into <see cref="SchedulerTaskRunDto.Answer"/>.
+    /// </summary>
+    [Test]
+    public async Task Runs_read_the_webhook_receivers_answer()
+    {
+        using var fixture = NorbixTestFixture.Create(o =>
+        {
+            o.AccountId = "test-account";
+            o.BearerToken = "test-bearer";
+        });
+        fixture.RespondNext(new
+        {
+            logsEnabled = true,
+            runs = new[]
+            {
+                new
+                {
+                    logId = "log_1",
+                    atUtc = "2026-12-09T04:00:01Z",
+                    atUnix = 1796788801L,
+                    outcome = "Fired",
+                    correlationId = "corr_1",
+                    answer = new
+                    {
+                        destinationId = "whd_5tR8nW2qLx7KcV4mZ9pB3j",
+                        statusCode = 202,
+                        body = "{\"received\":true}",
+                        @try = 1,
+                        delivered = true,
+                        final = true,
+                        durationMs = 84L,
+                        atUtc = "2026-12-09T04:00:01Z",
+                        atUnix = 1796788801L,
+                    },
+                },
+            },
+        });
+
+        var response = await fixture.Client.Scheduler.GetSchedulerTaskRunsAsync(
+            new GetSchedulerTaskRuns { Id = "sch_1", Take = 1 }
+        );
+
+        var run = response!.Runs.Single();
+        var answer = run.Answer;
+        Assert.That(answer, Is.Not.Null);
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.Outcome, Is.EqualTo(SchedulerTaskRunOutcome.Fired));
+            Assert.That(answer!.DestinationId, Is.EqualTo("whd_5tR8nW2qLx7KcV4mZ9pB3j"));
+            Assert.That(answer.StatusCode, Is.EqualTo(202));
+            Assert.That(answer.Body, Is.EqualTo("{\"received\":true}"));
+            Assert.That(answer.Try, Is.EqualTo(1));
+            Assert.That(answer.Delivered, Is.True);
+            Assert.That(answer.Final, Is.True);
+            Assert.That(answer.NextTryAtUnix, Is.Null);
+            Assert.That(answer.DurationMs, Is.EqualTo(84L));
+            Assert.That(answer.AtUnix, Is.EqualTo(1796788801L));
+        });
     }
 }
