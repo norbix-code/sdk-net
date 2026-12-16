@@ -1,7 +1,7 @@
 ﻿{
   Target: Hub,
   Group: code,
-  Count: 74,
+  Count: 77,
   Endpoints: [
     {
       Target: Hub,
@@ -519,6 +519,73 @@
     {
       Target: Hub,
       Group: code,
+      MethodName: DiscoverMarketplaceAsync,
+      RequestType: DiscoverMarketplace,
+      HttpMethod: GET,
+      Path: /{version}/code/marketplace/discover,
+      IsAccountScoped: false,
+      IsUnauthenticated: false,
+      Sent: {
+        Method: GET,
+        Path: /v2/code/marketplace/discover,
+        Query: ?category=test-category&vendor=test-vendor&pageSize=1&startingAfter=test-startingAfter&env=test-env,
+        Headers: {
+          Authorization: Bearer test-bearer,
+          norbix-account-id: test-account,
+          norbix-project-id: test-project
+        }
+      },
+      ResponseType: DiscoverMarketplaceResponse,
+      Response: {
+        Ready: [
+          {}
+        ],
+        OnConnection: [
+          {}
+        ],
+        NotConnected: [
+          {}
+        ],
+        HasMore: true,
+        StartingAfter: test-startingAfter,
+        ResponseStatus: {
+          IsSuccess: true
+        }
+      }
+    },
+    {
+      Target: Hub,
+      Group: code,
+      MethodName: GetMarketplaceCategoriesAsync,
+      RequestType: GetMarketplaceCategories,
+      HttpMethod: GET,
+      Path: /{version}/code/marketplace/categories,
+      IsAccountScoped: false,
+      IsUnauthenticated: false,
+      Sent: {
+        Method: GET,
+        Path: /v2/code/marketplace/categories,
+        Query: ?env=test-env,
+        Headers: {
+          Authorization: Bearer test-bearer,
+          norbix-account-id: test-account,
+          norbix-project-id: test-project
+        }
+      },
+      ResponseType: GetMarketplaceCategoriesResponse,
+      Response: {
+        TotalListings: 7,
+        Categories: [
+          {}
+        ],
+        ResponseStatus: {
+          IsSuccess: true
+        }
+      }
+    },
+    {
+      Target: Hub,
+      Group: code,
       MethodName: DeleteMarketplaceFunctionAsync,
       RequestType: DeleteMarketplaceFunction,
       HttpMethod: DELETE,
@@ -684,7 +751,7 @@
       Sent: {
         Method: GET,
         Path: /v2/code/marketplace/integrations/{guid}/catalog,
-        Query: ?env=test-env,
+        Query: ?pageSize=1&startingAfter=test-startingAfter&prefix=test-prefix&env=test-env,
         Headers: {
           Authorization: Bearer test-bearer,
           norbix-account-id: test-account,
@@ -696,6 +763,7 @@
         Functions: [
           {}
         ],
+        HasMore: true,
         ResponseStatus: {
           IsSuccess: true
         }
@@ -841,6 +909,70 @@
           ValueKind: Object
         },
         VendorRequestId: Guid_1,
+        ResponseStatus: {
+          IsSuccess: true
+        }
+      }
+    },
+    {
+      Target: Hub,
+      Group: code,
+      MethodName: PreviewMarketplaceFunctionDocumentAsync,
+      RequestType: PreviewMarketplaceFunctionDocument,
+      HttpMethod: POST,
+      Path: /{version}/code/marketplace/integrations/{IntegrationViewId}/functions/preview-document,
+      PathParams: [
+        IntegrationViewId
+      ],
+      IsAccountScoped: false,
+      IsUnauthenticated: false,
+      Sent: {
+        Method: POST,
+        Path: /v2/code/marketplace/integrations/{guid}/functions/preview-document,
+        Headers: {
+          Authorization: Bearer test-bearer,
+          Content-Type: application/json; charset=utf-8,
+          norbix-account-id: test-account,
+          norbix-project-id: test-project
+        },
+        Body: {
+          function: {
+            viewId: Guid_1,
+            integrationViewId: Guid_1,
+            functionKey: test-functionKey,
+            displayName: test-displayName,
+            description: test-description,
+            isEnabled: true,
+            requestTemplate: test-requestTemplate,
+            arguments: {
+              test-key: test-string
+            }
+          },
+          payload: {
+            test-key: null
+          },
+          triggerEvent: {
+            type: membership,
+            when: test-when,
+            subjectUserId: Guid_1,
+            subjectBeforeUserId: Guid_1,
+            collection: test-collection,
+            recordId: Guid_1,
+            recordBeforeId: Guid_1,
+            recordIds: [
+              test-string
+            ]
+          },
+          env: test-env
+        }
+      },
+      ResponseType: PreviewMarketplaceFunctionDocumentResponse,
+      Response: {
+        Pdf: test-pdf,
+        Pages: 7,
+        FileName: test-fileName,
+        Folder: test-folder,
+        NotSavedBecause: test-notSavedBecause,
         ResponseStatus: {
           IsSuccess: true
         }
@@ -1285,6 +1417,8 @@
           secrets: {
             test-key: test-string
           },
+          composioApiKey: test-composioApiKey,
+          composioIntegrationName: test-composioIntegrationName,
           env: test-env
         }
       },
@@ -1577,8 +1711,7 @@
           Slug: test-slug,
           DisplayName: test-displayName,
           Vendor: test-vendor,
-          Description: test-description,
-          IconUrl: https://example.test/iconUrl,
+          SourceRef: {},
           OAuthSignIn: false,
           IsOfficial: false
         },

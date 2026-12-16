@@ -1,7 +1,7 @@
 ﻿{
   Target: Hub,
   Group: account,
-  Count: 140,
+  Count: 141,
   Endpoints: [
     {
       Target: Hub,
@@ -4249,7 +4249,7 @@
       Sent: {
         Method: GET,
         Path: /v2/account/projects/{guid}/tokens,
-        Query: ?initiatorId={guid}&recipientId={guid}&targetUserId={guid}&membershipTriggerOldUserId={guid}&membershipTriggerNewUserId={guid}&env=test-env,
+        Query: ?initiatorId={guid}&recipientId={guid}&targetUserId={guid}&membershipTriggerOldUserId={guid}&membershipTriggerNewUserId={guid}&triggerType=Membership&triggerWhen=test-triggerWhen&triggerCollection=test-triggerCollection&triggerRecordId={guid}&triggerRecordBeforeId={guid}&triggerRecordIds=test-string&triggerFilesIntegrationId={guid}&triggerFilePath=test-triggerFilePath&triggerPaymentsWebhookRunId={guid}&env=test-env,
         Headers: {
           Authorization: Bearer test-bearer,
           norbix-account-id: test-account,
@@ -4497,6 +4497,37 @@
           ]
         },
         Markdown: test-markdown,
+        ResponseStatus: {
+          IsSuccess: true
+        }
+      }
+    },
+    {
+      Target: Hub,
+      Group: account,
+      MethodName: GetAiSkillPackAsync,
+      RequestType: GetAiSkillPackRequest,
+      HttpMethod: GET,
+      Path: /{version}/account/ai/skills,
+      IsAccountScoped: false,
+      IsUnauthenticated: false,
+      Sent: {
+        Method: GET,
+        Path: /v2/account/ai/skills,
+        Headers: {
+          Authorization: Bearer test-bearer,
+          norbix-account-id: test-account,
+          norbix-project-id: test-project
+        }
+      },
+      ResponseType: GetAiSkillPackResponse,
+      Response: {
+        Version: test-version,
+        Skills: [
+          {}
+        ],
+        NamingRule: test-namingRule,
+        ReportIssueRule: test-reportIssueRule,
         ResponseStatus: {
           IsSuccess: true
         }

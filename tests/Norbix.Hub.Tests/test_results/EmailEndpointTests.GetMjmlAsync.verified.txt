@@ -21,6 +21,18 @@
       isForPreview: true,
       triggerSubjectUserId: Guid_1,
       triggerSubjectBeforeUserId: Guid_1,
+      triggerEvent: {
+        type: membership,
+        when: test-when,
+        subjectUserId: Guid_1,
+        subjectBeforeUserId: Guid_1,
+        collection: test-collection,
+        recordId: Guid_1,
+        recordBeforeId: Guid_1,
+        recordIds: [
+          test-string
+        ]
+      },
       env: test-env
     }
   },
