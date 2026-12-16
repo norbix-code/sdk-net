@@ -181,6 +181,7 @@ namespace Norbix.Sdk.Types.Hub;
         SupabaseEdge,
         Modal,
         Fake,
+        Composio,
     }
 
     public enum CommunicationChannel
@@ -879,6 +880,7 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual AwsLambdaIamCodeIntegrationDto? Typegen_115_AwsLambdaIamCodeIntegrationDto { get; set; }
         public virtual AzureFunctionsCodeIntegrationDto? Typegen_116_AzureFunctionsCodeIntegrationDto { get; set; }
         public virtual GoogleCloudFunctionsCodeIntegrationDto? Typegen_118_GoogleCloudFunctionsCodeIntegrationDto { get; set; }
+        public virtual ComposioCodeIntegrationDto? Typegen_327_ComposioCodeIntegrationDto { get; set; }
         public virtual AdyenPaymentIntegrationDto? Typegen_120_AdyenPaymentIntegrationDto { get; set; }
         public virtual AppleInAppPaymentIntegrationDto? Typegen_121_AppleInAppPaymentIntegrationDto { get; set; }
         public virtual GoogleInAppPaymentIntegrationDto? Typegen_122_GoogleInAppPaymentIntegrationDto { get; set; }
@@ -1023,6 +1025,7 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual ScheduledTaskInfoDto? Typegen_280_ScheduledTaskInfoDto { get; set; }
         public virtual FakeCodeIntegrationDto? Typegen_281_FakeCodeIntegrationDto { get; set; }
         public virtual FakeCodeIntegrationRequest? Typegen_282_FakeCodeIntegrationRequest { get; set; }
+        public virtual ComposioCodeIntegrationRequest? Typegen_328_ComposioCodeIntegrationRequest { get; set; }
         public virtual CodeFunctionSchedulerTaskRequest? Typegen_283_CodeFunctionSchedulerTaskRequest { get; set; }
         public virtual MarketplaceFunctionSchedulerTaskRequest? Typegen_284_MarketplaceFunctionSchedulerTaskRequest { get; set; }
         public virtual WorkflowSchedulerTaskRequest? Typegen_309_WorkflowSchedulerTaskRequest { get; set; }
@@ -1454,12 +1457,6 @@ namespace Norbix.Sdk.Types.Hub;
 
         [DataMember(Order=6)]
         public virtual bool IsPublic { get; set; }
-    }
-
-    public partial class FileCopyDto
-    {
-        public virtual FileResourceRefDto File { get; set; }
-        public virtual string Variant { get; set; }
     }
 
     [DataContract]
@@ -4651,6 +4648,11 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual string? ClientId { get; set; }
     }
 
+    public partial class ComposioCodeIntegrationDto
+        : CodeIntegrationDto
+    {
+    }
+
     public partial class FakeCodeIntegrationDto
         : CodeIntegrationDto
     {
@@ -4822,6 +4824,111 @@ namespace Norbix.Sdk.Types.Hub;
     }
 
     [DataContract]
+    public partial class MarketplaceDiscoveryCategoryDto
+    {
+        [DataMember]
+        public virtual string Key { get; set; }
+
+        [DataMember]
+        public virtual string Title { get; set; }
+
+        [DataMember]
+        public virtual string Description { get; set; }
+
+        [DataMember]
+        public virtual int Listings { get; set; }
+
+        [DataMember]
+        public virtual int Connected { get; set; }
+
+        [DataMember]
+        public virtual int Ready { get; set; }
+    }
+
+    [DataContract]
+    public partial class MarketplaceDiscoveryItemDto
+    {
+        [DataMember]
+        public virtual MarketplaceDiscoveryState State { get; set; }
+
+        [DataMember]
+        public virtual MarketplaceListingSource Source { get; set; }
+
+        [DataMember]
+        public virtual string Vendor { get; set; }
+
+        [DataMember]
+        public virtual string Title { get; set; }
+
+        [DataMember]
+        public virtual string? Description { get; set; }
+
+        [DataMember]
+        public virtual string ListingViewId { get; set; }
+
+        [DataMember]
+        public virtual string? IntegrationViewId { get; set; }
+
+        [DataMember]
+        public virtual string? FunctionViewId { get; set; }
+
+        [DataMember]
+        public virtual string? ToolKey { get; set; }
+
+        [DataMember]
+        public virtual bool? ReadOnly { get; set; }
+
+        [DataMember]
+        public virtual MarketplaceDiscoveryNextStep NextStep { get; set; }
+
+        [DataMember]
+        public virtual IReadOnlyList<MarketplaceDiscoveryMissing> Missing { get; set; }
+
+        [DataMember]
+        public virtual IReadOnlyList<MarketplaceDiscoveryToolDto> Tools { get; set; }
+
+        [DataMember]
+        public virtual int? MoreTools { get; set; }
+    }
+
+    public enum MarketplaceDiscoveryMissing
+    {
+        ComposioKey,
+        SignIn,
+        Validation,
+    }
+
+    public enum MarketplaceDiscoveryNextStep
+    {
+        Invoke,
+        AddFunction,
+        Enable,
+    }
+
+    public enum MarketplaceDiscoveryState
+    {
+        Ready,
+        OnConnection,
+        NotConnected,
+    }
+
+    [DataContract]
+    public partial class MarketplaceDiscoveryToolDto
+    {
+        [DataMember]
+        public virtual string Key { get; set; }
+
+        [DataMember]
+        public virtual string? Name { get; set; }
+
+        [DataMember]
+        public virtual string? Description { get; set; }
+
+        [DataMember]
+        public virtual bool ReadOnly { get; set; }
+    }
+
+    [DataContract]
     public partial class MarketplaceFieldDefinitionDto
     {
         [DataMember]
@@ -4895,6 +5002,9 @@ namespace Norbix.Sdk.Types.Hub;
 
         [DataMember]
         public virtual string? Group { get; set; }
+
+        [DataMember]
+        public virtual IReadOnlyList<string>? Sources { get; set; }
 
         [DataMember]
         public virtual MarketplaceFormKind FormKind { get; set; }
@@ -4993,6 +5103,9 @@ namespace Norbix.Sdk.Types.Hub;
 
         [DataMember]
         public virtual int MappingCount { get; set; }
+
+        [DataMember]
+        public virtual IReadOnlyList<string>? Sources { get; set; }
     }
 
     [DataContract]
@@ -5115,6 +5228,9 @@ namespace Norbix.Sdk.Types.Hub;
 
         [DataMember]
         public virtual DateTime? TokenExpiresAt { get; set; }
+
+        [DataMember]
+        public virtual string? ComposioToolkitVersion { get; set; }
     }
 
     [DataContract]
@@ -5185,6 +5301,12 @@ namespace Norbix.Sdk.Types.Hub;
 
         [DataMember]
         public virtual MarketplaceTransport Transport { get; set; }
+
+        [DataMember]
+        public virtual MarketplaceListingSource Source { get; set; }
+
+        [DataMember]
+        public virtual MarketplaceListingSourceRefDto? SourceRef { get; set; }
 
         [DataMember]
         public virtual string? Description { get; set; }
@@ -5273,6 +5395,12 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual MarketplaceTransport Transport { get; set; }
 
         [DataMember]
+        public virtual MarketplaceListingSource Source { get; set; }
+
+        [DataMember]
+        public virtual MarketplaceListingSourceRefDto? SourceRef { get; set; }
+
+        [DataMember]
         public virtual string? IconUrl { get; set; }
 
         [DataMember]
@@ -5292,6 +5420,26 @@ namespace Norbix.Sdk.Types.Hub;
 
         [DataMember]
         public virtual string? VideoUrl { get; set; }
+    }
+
+    public enum MarketplaceListingSource
+    {
+        Norbix,
+        Mcp,
+        Composio,
+    }
+
+    [DataContract]
+    public partial class MarketplaceListingSourceRefDto
+    {
+        [DataMember]
+        public virtual string Toolkit { get; set; }
+
+        [DataMember]
+        public virtual string? Version { get; set; }
+
+        [DataMember]
+        public virtual int? ToolsCount { get; set; }
     }
 
     [DataContract]
@@ -5337,6 +5485,9 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual string? Argument { get; set; }
 
         [DataMember]
+        public virtual string? BodyPath { get; set; }
+
+        [DataMember]
         public virtual string? ValueTemplate { get; set; }
 
         [DataMember]
@@ -5362,6 +5513,7 @@ namespace Norbix.Sdk.Types.Hub;
         Code,
         Internal,
         Sdk,
+        Composio,
     }
 
     [DataContract]
@@ -7679,6 +7831,12 @@ namespace Norbix.Sdk.Types.Hub;
 
         [DataMember]
         public virtual string? Status { get; set; }
+    }
+
+    public partial class FileCopyDto
+    {
+        public virtual FileResourceRefDto File { get; set; }
+        public virtual string Variant { get; set; }
     }
 
     public partial class FilesIntegrationDto
@@ -11232,6 +11390,64 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual string? ManagedByWorkflowId { get; set; }
     }
 
+    public partial class TriggerPreviewEventDto
+    {
+        ///<summary>
+        ///The trigger type: Schema (a database collection), Membership, Files or Payments.
+        ///</summary>
+        public virtual TriggerType? Type { get; set; }
+
+        ///<summary>
+        ///The trigger's action as its 'when' is saved, e.g. OnInserted, OnUpdated, OnDeleted, OnFileUploaded, OnWebhookCallReceived, OnOrderPaid, OnRegistered.
+        ///</summary>
+        public virtual string? When { get; set; }
+
+        ///<summary>
+        ///Membership: the project user (usr_…) the event is about — the User.* tokens.
+        ///</summary>
+        public virtual string? SubjectUserId { get; set; }
+
+        ///<summary>
+        ///Membership: the same person before the change — the Old.User.* tokens of an update.
+        ///</summary>
+        public virtual string? SubjectBeforeUserId { get; set; }
+
+        ///<summary>
+        ///Schema: the collection (schema name) the record is in.
+        ///</summary>
+        public virtual string? Collection { get; set; }
+
+        ///<summary>
+        ///Schema: the id of the record the event is about. Insert: Record.New.*; update: Record.New.* (and Record.Old.* when no other record is given as the one before); delete: Record.Old.* only.
+        ///</summary>
+        public virtual string? RecordId { get; set; }
+
+        ///<summary>
+        ///Schema, update only: the id of a record to use as the record before the change (Record.Old.*).
+        ///</summary>
+        public virtual string? RecordBeforeId { get; set; }
+
+        ///<summary>
+        ///Schema, the bulk actions (OnInsertedMany, OnUpdatedMany, OnDeletedMany): the ids of the records — Record.Count and Record.Ids.
+        ///</summary>
+        public virtual List<string>? RecordIds { get; set; }
+
+        ///<summary>
+        ///Files: the files integration the file is in. Empty = the project's default one.
+        ///</summary>
+        public virtual string? FilesIntegrationId { get; set; }
+
+        ///<summary>
+        ///Files: the path of the file the event is about — the File.* tokens.
+        ///</summary>
+        public virtual string? FilePath { get; set; }
+
+        ///<summary>
+        ///Payments: the id of a received payment webhook (payments webhook run) — the Payment.* tokens, and the Order.* tokens for the order actions.
+        ///</summary>
+        public virtual string? PaymentsWebhookRunId { get; set; }
+    }
+
     [DataContract]
     public partial class TriggerProjectionList
         : IHasViewId, IQueuedTrigger
@@ -13583,6 +13799,50 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual string? TargetUserId { get; set; }
         public virtual string? MembershipTriggerOldUserId { get; set; }
         public virtual string? MembershipTriggerNewUserId { get; set; }
+        ///<summary>
+        ///The simulated trigger's type: Schema (a database collection), Membership, Files or Payments.
+        ///</summary>
+        public virtual TriggerType? TriggerType { get; set; }
+
+        ///<summary>
+        ///The simulated trigger's action, e.g. OnInserted, OnUpdated, OnDeleted, OnFileUploaded, OnOrderPaid.
+        ///</summary>
+        public virtual string? TriggerWhen { get; set; }
+
+        ///<summary>
+        ///Schema trigger test data: the collection (schema name).
+        ///</summary>
+        public virtual string? TriggerCollection { get; set; }
+
+        ///<summary>
+        ///Schema trigger test data: the record the event is about.
+        ///</summary>
+        public virtual string? TriggerRecordId { get; set; }
+
+        ///<summary>
+        ///Schema trigger test data, update only: a record to use as the one before the change.
+        ///</summary>
+        public virtual string? TriggerRecordBeforeId { get; set; }
+
+        ///<summary>
+        ///Schema trigger test data, bulk actions: the records' ids.
+        ///</summary>
+        public virtual List<string>? TriggerRecordIds { get; set; }
+
+        ///<summary>
+        ///Files trigger test data: the files integration (empty = the default one).
+        ///</summary>
+        public virtual string? TriggerFilesIntegrationId { get; set; }
+
+        ///<summary>
+        ///Files trigger test data: the file's path.
+        ///</summary>
+        public virtual string? TriggerFilePath { get; set; }
+
+        ///<summary>
+        ///Payments trigger test data: the id of a received payment webhook.
+        ///</summary>
+        public virtual string? TriggerPaymentsWebhookRunId { get; set; }
     }
 
     public partial class GetProjectTokensResponse
@@ -13675,6 +13935,24 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual bool Recommended { get; set; }
     }
 
+    public partial class AiSkillDto
+    {
+        public virtual string Name { get; set; }
+        public virtual string Description { get; set; }
+        public virtual string Uri { get; set; }
+        public virtual List<AiSkillFileDto> Files { get; set; } = [];
+    }
+
+    public partial class AiSkillFileDto
+    {
+        public virtual string Path { get; set; }
+        public virtual string Uri { get; set; }
+        public virtual string Digest { get; set; }
+        public virtual int Size { get; set; }
+        public virtual string MimeType { get; set; }
+        public virtual string Text { get; set; }
+    }
+
     public partial class AiToolManifestItem
     {
         public virtual string Name { get; set; }
@@ -13763,6 +14041,24 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual bool Unchanged { get; set; }
         public virtual AiProjectContextWireDto? Context { get; set; }
         public virtual string? Markdown { get; set; }
+    }
+
+    ///<summary>
+    ///The Norbix skill pack: every skill the MCP server serves, with its files.
+    ///</summary>
+    [NorbixRoute("/{version}/account/ai/skills", "GET")]
+    public partial class GetAiSkillPackRequest
+        : RequestBase, INorbixRequest<GetAiSkillPackResponse>, INorbixOptionalAuth
+    {
+    }
+
+    public partial class GetAiSkillPackResponse
+        : ResponseBase
+    {
+        public virtual string Version { get; set; }
+        public virtual List<AiSkillDto> Skills { get; set; } = [];
+        public virtual string NamingRule { get; set; }
+        public virtual string ReportIssueRule { get; set; }
     }
 
     ///<summary>
@@ -15044,6 +15340,13 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual bool IsEnabled { get; set; }
     }
 
+    public partial class ComposioCodeIntegrationRequest
+        : CodeIntegrationRequest
+    {
+        public virtual CodeProvider Provider { get; set; }
+        public virtual string ApiKey { get; set; }
+    }
+
     [NorbixRoute("/{version}/code/integrations/confirm-human-delivery", "POST")]
     [DataContract]
     public partial class ConfirmCodeIntegrationHumanDeliveryRequest
@@ -15185,6 +15488,74 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual string IntegrationId { get; set; }
     }
 
+    [NorbixRoute("/{version}/code/marketplace/discover", "GET")]
+    [DataContract]
+    public partial class DiscoverMarketplace
+        : CodeMashRequestBase, INorbixRequest<DiscoverMarketplaceResponse>
+    {
+        ///<summary>
+        ///A category key from get_marketplace_categories (email, chat, crm, database, …). Send this or vendor, not both.
+        ///</summary>
+        [DataMember]
+        public virtual string? Category { get; set; }
+
+        ///<summary>
+        ///A vendor key: a listing slug or a Composio toolkit slug (gmail, hubspot), exact or prefix. Send this or category, not both.
+        ///</summary>
+        [DataMember]
+        public virtual string? Vendor { get; set; }
+
+        ///<summary>
+        ///Items per group, 1 to 50 (default 20).
+        ///</summary>
+        [DataMember]
+        public virtual int? PageSize { get; set; }
+
+        ///<summary>
+        ///The startingAfter of the previous answer, to read the next page of every group.
+        ///</summary>
+        [DataMember]
+        public virtual string? StartingAfter { get; set; }
+    }
+
+    [DataContract]
+    public partial class DiscoverMarketplaceResponse
+        : ResponseBase
+    {
+        [DataMember]
+        public virtual IReadOnlyList<MarketplaceDiscoveryItemDto> Ready { get; set; }
+
+        [DataMember]
+        public virtual IReadOnlyList<MarketplaceDiscoveryItemDto> OnConnection { get; set; }
+
+        [DataMember]
+        public virtual IReadOnlyList<MarketplaceDiscoveryItemDto> NotConnected { get; set; }
+
+        [DataMember]
+        public virtual bool HasMore { get; set; }
+
+        [DataMember]
+        public virtual string? StartingAfter { get; set; }
+    }
+
+    [NorbixRoute("/{version}/code/marketplace/categories", "GET")]
+    [DataContract]
+    public partial class GetMarketplaceCategories
+        : CodeMashRequestBase, INorbixRequest<GetMarketplaceCategoriesResponse>
+    {
+    }
+
+    [DataContract]
+    public partial class GetMarketplaceCategoriesResponse
+        : ResponseBase
+    {
+        [DataMember]
+        public virtual int TotalListings { get; set; }
+
+        [DataMember]
+        public virtual IReadOnlyList<MarketplaceDiscoveryCategoryDto> Categories { get; set; }
+    }
+
     [NorbixRoute("/{version}/code/marketplace/integrations/{IntegrationViewId}/functions/{FunctionViewId}", "DELETE")]
     public partial class DeleteMarketplaceFunction
         : CodeMashRequestBase, INorbixRequest<IdResponse>
@@ -15246,19 +15617,44 @@ namespace Norbix.Sdk.Types.Hub;
     }
 
     [NorbixRoute("/{version}/code/marketplace/integrations/{IntegrationViewId}/catalog", "GET")]
+    [DataContract]
     public partial class GetMarketplaceFunctionCatalog
         : CodeMashRequestBase, INorbixRequest<GetMarketplaceFunctionCatalogResponse>
     {
         ///<summary>
         ///Integration view id, from get_marketplace_integrations.
         ///</summary>
+        [DataMember]
         public virtual string IntegrationViewId { get; set; }
+
+        ///<summary>
+        ///Functions per page, 1 to 500 (default 500).
+        ///</summary>
+        [DataMember]
+        public virtual int? PageSize { get; set; }
+
+        ///<summary>
+        ///The functionKey of the last function of the previous page; empty for the first page.
+        ///</summary>
+        [DataMember]
+        public virtual string? StartingAfter { get; set; }
+
+        ///<summary>
+        ///Only functions whose functionKey or name starts with this text (any case), e.g. GMAIL_FETCH or fetch.
+        ///</summary>
+        [DataMember]
+        public virtual string? Prefix { get; set; }
     }
 
+    [DataContract]
     public partial class GetMarketplaceFunctionCatalogResponse
         : ResponseBase
     {
+        [DataMember]
         public virtual IReadOnlyList<MarketplaceFunctionDefinitionDto> Functions { get; set; }
+
+        [DataMember]
+        public virtual bool HasMore { get; set; }
     }
 
     public partial class GetMarketplaceFunctionResponse
@@ -15355,6 +15751,46 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual bool IsSuccess { get; set; }
         public virtual Object? Output { get; set; }
         public virtual string? VendorRequestId { get; set; }
+    }
+
+    [NorbixRoute("/{version}/code/marketplace/integrations/{IntegrationViewId}/functions/preview-document", "POST")]
+    [DataContract]
+    public partial class PreviewMarketplaceFunctionDocument
+        : CodeMashRequestBase, INorbixRequest<PreviewMarketplaceFunctionDocumentResponse>
+    {
+        ///<summary>
+        ///Integration view id of the function's connection.
+        ///</summary>
+        [DataMember]
+        public virtual string IntegrationViewId { get; set; }
+
+        ///<summary>
+        ///The function as the editor holds it: functionKey pdf.fromHtml, its arguments (template, header, footer, fileName, folder, paper …) and mapped tokens. It is not saved.
+        ///</summary>
+        [DataMember]
+        public virtual MarketplaceFunctionDto Function { get; set; }
+
+        ///<summary>
+        ///Test values of the request bag (@Model.Request.*). Never saved.
+        ///</summary>
+        [DataMember]
+        public virtual Dictionary<string, Object>? Payload { get; set; }
+
+        ///<summary>
+        ///A database trigger event to mimic (the dashboard's test data, the same shape the template render routes take): type Schema, the collection, the record, the action in 'when' (OnInserted — the default —, OnUpdated, OnDeleted) and, for an update, recordBeforeId as the record before the change. The document is filled from the record the way a database trigger fills it. Nothing is saved.
+        ///</summary>
+        [DataMember]
+        public virtual TriggerPreviewEventDto? TriggerEvent { get; set; }
+    }
+
+    public partial class PreviewMarketplaceFunctionDocumentResponse
+        : ResponseBase
+    {
+        public virtual string? Pdf { get; set; }
+        public virtual int Pages { get; set; }
+        public virtual string? FileName { get; set; }
+        public virtual string? Folder { get; set; }
+        public virtual string? NotSavedBecause { get; set; }
     }
 
     [NorbixRoute("/{version}/code/marketplace/integrations/{IntegrationViewId}/functions", "POST")]
@@ -15533,6 +15969,18 @@ namespace Norbix.Sdk.Types.Hub;
 
         [DataMember]
         public virtual Dictionary<string, string> Secrets { get; set; } = new();
+
+        ///<summary>
+        ///Composio listings only: a new Composio API key. Creates the project's Composio integration in the same save. Send it or config.composioIntegrationId, not both. Write-only.
+        ///</summary>
+        [DataMember]
+        public virtual string? ComposioApiKey { get; set; }
+
+        ///<summary>
+        ///Composio listings only: the name of the Composio integration created from composioApiKey (default Composio). Needs composioApiKey.
+        ///</summary>
+        [DataMember]
+        public virtual string? ComposioIntegrationName { get; set; }
     }
 
     [NorbixRoute("/{version}/code/marketplace/integrations/{IntegrationViewId}/access/roles/custom", "POST")]
@@ -15751,6 +16199,11 @@ namespace Norbix.Sdk.Types.Hub;
         ///Filter by curated tag slugs (e.g. ai-llm, messaging, crm). Matches listings carrying any of the given tags.
         ///</summary>
         public virtual HashSet<string>? Tags { get; set; }
+
+        ///<summary>
+        ///Filter by where the listing's functions come from: Norbix (seeded by Norbix), Mcp (an MCP server's tools) or Composio (a Composio toolkit's tools, run with your own Composio key). Matches listings of any of the given sources.
+        ///</summary>
+        public virtual HashSet<MarketplaceListingSource>? Sources { get; set; }
 
         ///<summary>
         ///Connector (the default) or Workflow: a curated workflow to install as a draft with install_marketplace_workflow.
@@ -20120,6 +20573,11 @@ namespace Norbix.Sdk.Types.Hub;
         ///Membership trigger preview: the same person before the change (Old.User.* tokens), for update events.
         ///</summary>
         public virtual string? TriggerSubjectBeforeUserId { get; set; }
+
+        ///<summary>
+        ///A trigger event to simulate (the dashboard's Test Tokens panel): the trigger type, its action and real test data — a collection and a record, a file, a received payment webhook or a user. Set = the event's tokens (Record.*, File.*, Payment.*, Order.*, User.*) and every New / Old binding in Tokens are filled the way the real trigger fills them when it sends. Nothing is saved. When set, it is used instead of TriggerSubjectUserId / TriggerSubjectBeforeUserId.
+        ///</summary>
+        public virtual TriggerPreviewEventDto? TriggerEvent { get; set; }
     }
 
     ///<summary>
@@ -22878,7 +23336,7 @@ namespace Norbix.Sdk.Types.Hub;
     }
 
     ///<summary>
-    ///Opens a 0.01 test payment at the provider of a payments integration and returns the link to pay it.
+    ///Opens a small test payment at the provider of a payments integration and returns the link to pay it.
     ///</summary>
     [NorbixRoute("/{version}/payments/integrations/test-payment", "POST")]
     [DataContract]
@@ -24197,6 +24655,11 @@ namespace Norbix.Sdk.Types.Hub;
         ///Set true when rendering for a preview (relaxes strict validation).
         ///</summary>
         public virtual bool IsForPreview { get; set; }
+
+        ///<summary>
+        ///A trigger event to simulate (the dashboard's Test Tokens panel): the trigger type, its action and real test data — a collection and a record, a file, a received payment webhook or a user. Set = the event's tokens (Record.*, File.*, Payment.*, Order.*, User.*) and every New / Old binding in Tokens are filled the way the real trigger fills them when it sends. Nothing is saved.
+        ///</summary>
+        public virtual TriggerPreviewEventDto? TriggerEvent { get; set; }
     }
 
     public partial class SavePushTemplate
@@ -25259,6 +25722,11 @@ namespace Norbix.Sdk.Types.Hub;
         ///Set true when rendering for a preview (relaxes some validation).
         ///</summary>
         public virtual bool IsForPreview { get; set; }
+
+        ///<summary>
+        ///A trigger event to simulate (the dashboard's Test Tokens panel): the trigger type, its action and real test data — a collection and a record, a file, a received payment webhook or a user. Set = the event's tokens (Record.*, File.*, Payment.*, Order.*, User.*) and every New / Old binding in Tokens are filled the way the real trigger fills them when it sends. Nothing is saved.
+        ///</summary>
+        public virtual TriggerPreviewEventDto? TriggerEvent { get; set; }
     }
 
     public partial class SaveSmsTemplate

@@ -168,6 +168,32 @@
     {
       Target: Api,
       Group: files,
+      MethodName: GetFileContentAsync,
+      RequestType: GetFileContentRequest,
+      HttpMethod: GET,
+      Path: /{version}/files/{filesIntegrationId}/content,
+      PathParams: [
+        filesIntegrationId
+      ],
+      IsAccountScoped: false,
+      IsUnauthenticated: true,
+      Sent: {
+        Method: GET,
+        Path: /v2/files/{guid}/content,
+        Query: ?path=test-path&token=test-token,
+        Headers: {
+          norbix-account-id: test-account,
+          norbix-project-id: test-project
+        }
+      },
+      ResponseType: Byte[],
+      Response: {
+        BinaryLength: 49
+      }
+    },
+    {
+      Target: Api,
+      Group: files,
       MethodName: GetFileCopiesAsync,
       RequestType: GetFileCopiesRequest,
       HttpMethod: GET,
@@ -196,32 +222,6 @@
         ResponseStatus: {
           IsSuccess: true
         }
-      }
-    },
-    {
-      Target: Api,
-      Group: files,
-      MethodName: GetFileContentAsync,
-      RequestType: GetFileContentRequest,
-      HttpMethod: GET,
-      Path: /{version}/files/{filesIntegrationId}/content,
-      PathParams: [
-        filesIntegrationId
-      ],
-      IsAccountScoped: false,
-      IsUnauthenticated: true,
-      Sent: {
-        Method: GET,
-        Path: /v2/files/{guid}/content,
-        Query: ?path=test-path&token=test-token,
-        Headers: {
-          norbix-account-id: test-account,
-          norbix-project-id: test-project
-        }
-      },
-      ResponseType: Byte[],
-      Response: {
-        BinaryLength: 49
       }
     },
     {
