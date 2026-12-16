@@ -1485,6 +1485,53 @@ await hub.Code.SetMarketplaceIntegrationRoleAccessAsync(new SetMarketplaceIntegr
 });
 ```
 
+## Composio listings and discovery
+
+Every Composio toolkit (Gmail, HubSpot, Jira …) is a Marketplace listing with
+`Source = MarketplaceListingSource.Composio` and `SourceRef { Toolkit, Version,
+ToolsCount }`. Its tools run with **your own** Composio key. Norbix works fully
+without Composio.
+
+| Method | Route |
+|---|---|
+| `Code.GetMarketplaceCategoriesAsync` | `GET /{version}/code/marketplace/categories` — `TotalListings` and `Categories` (`Key`, `Title`, `Listings`, `Connected`) |
+| `Code.DiscoverMarketplaceAsync` | `GET /{version}/code/marketplace/discover` — `Category` **or** `Vendor`, `PageSize`, `StartingAfter`; answers `Ready`, `OnConnection`, `NotConnected`, `HasMore`, `StartingAfter` |
+
+```csharp
+// 1. What is there, by category
+var categories = await hub.Code.GetMarketplaceCategoriesAsync(new GetMarketplaceCategories());
+
+// 2. Everything for one need, grouped by how close it is to running
+var found = await hub.Code.DiscoverMarketplaceAsync(new DiscoverMarketplace { Category = "email", PageSize = 20 });
+// next page of every group: StartingAfter = found.StartingAfter
+
+// 3. Browse only Composio listings
+var listings = await hub.Code.GetMarketplaceListingsAsync(new GetMarketplaceListings
+{
+    Sources = new HashSet<MarketplaceListingSource> { MarketplaceListingSource.Composio },
+});
+
+// 4. Enable a Composio listing with a new key (write-only; never logged or returned)
+await hub.Code.SaveMarketplaceIntegrationAsync(new SaveMarketplaceIntegration
+{
+    Integration = new MarketplaceIntegrationDto { ListingViewId = "ml_composio_gmail_v1" },
+    ComposioApiKey = "<your Composio key>",
+    ComposioIntegrationName = "Composio",
+});
+
+// 5. Tools of a connection, a page at a time
+var catalog = await hub.Code.GetMarketplaceFunctionCatalogAsync(new GetMarketplaceFunctionCatalog
+{
+    IntegrationViewId = "int_…", PageSize = 25, Prefix = "GMAIL_FETCH",
+});
+```
+
+The Composio key can also live in a Code integration of its own:
+`SaveCodeIntegrationAsync` with `new ComposioCodeIntegrationRequest { Provider =
+CodeProvider.Composio, IntegrationName = "Composio", ApiKey = "<your Composio key>" }`,
+then pass its id as `config.composioIntegrationId` on Enable. Read the key from
+configuration or a secret store, never from source code.
+
 ## End-user AI chat stream
 
 `StartEndUserChatTurnAsync` answers at once with a turn id; the answer arrives
