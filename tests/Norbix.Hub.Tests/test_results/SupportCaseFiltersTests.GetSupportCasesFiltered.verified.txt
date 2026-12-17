@@ -1,0 +1,12 @@
+﻿{
+  Sent: {
+    Method: GET,
+    Path: /v2/support/cases,
+    Query: ?projectId=pr_3dmq99Q8Qqk93jitChgNGW&needsCustomer=True,
+    Headers: {
+      Authorization: Bearer test-api-key,
+      norbix-project-id: test-project
+    }
+  },
+  LastMessageAuthorKind: Staff
+}

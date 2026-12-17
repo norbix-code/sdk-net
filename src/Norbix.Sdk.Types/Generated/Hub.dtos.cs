@@ -10741,6 +10741,9 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual long? LastMessageOn { get; set; }
 
         [DataMember]
+        public virtual SupportMessageAuthorKind? LastMessageAuthorKind { get; set; }
+
+        [DataMember]
         public virtual int AttachmentCount { get; set; }
 
         [DataMember]
@@ -10786,6 +10789,9 @@ namespace Norbix.Sdk.Types.Hub;
 
         [DataMember]
         public virtual long? LastMessageOn { get; set; }
+
+        [DataMember]
+        public virtual SupportMessageAuthorKind? LastMessageAuthorKind { get; set; }
 
         [DataMember]
         public virtual SupportCaseSource? Source { get; set; }
@@ -16243,6 +16249,45 @@ namespace Norbix.Sdk.Types.Hub;
         : ResponseBase
     {
         public virtual PaginatedResponse<MarketplaceListingProjection>? List { get; set; }
+    }
+
+    [NorbixRoute("/{version}/code/marketplace/listings/{ListingViewId}/tools", "GET")]
+    public partial class GetMarketplaceListingTools
+        : CodeMashRequestBase, INorbixRequest<GetMarketplaceListingToolsResponse>
+    {
+        ///<summary>
+        ///Listing view id (ml_…), from get_marketplace_listings.
+        ///</summary>
+        public virtual string ListingViewId { get; set; }
+
+        ///<summary>
+        ///Tools per page, 1 to 100 (default 25).
+        ///</summary>
+        public virtual int? PageSize { get; set; }
+
+        ///<summary>
+        ///The key of the last tool of the previous page; empty for the first page.
+        ///</summary>
+        public virtual string? StartingAfter { get; set; }
+
+        ///<summary>
+        ///Only tools whose key or name starts with this text (any case), e.g. GMAIL_FETCH or send.
+        ///</summary>
+        public virtual string? Prefix { get; set; }
+    }
+
+    [DataContract]
+    public partial class GetMarketplaceListingToolsResponse
+        : ResponseBase
+    {
+        [DataMember]
+        public virtual IReadOnlyList<MarketplaceDiscoveryToolDto> Tools { get; set; }
+
+        [DataMember]
+        public virtual int Total { get; set; }
+
+        [DataMember]
+        public virtual bool HasMore { get; set; }
     }
 
     public partial class GetMarketplaceTokensResponse
@@ -25871,6 +25916,15 @@ namespace Norbix.Sdk.Types.Hub;
         : RequestBase, INorbixRequest<GetSupportCasesResponse>
     {
         public virtual PagingArgs? PagingArgs { get; set; }
+        ///<summary>
+        ///Only the cases of this project; empty = every case of the account
+        ///</summary>
+        public virtual string? ProjectId { get; set; }
+
+        ///<summary>
+        ///Only the cases that wait for you: a question or reply from Norbix, or a solved case to confirm and close
+        ///</summary>
+        public virtual bool? NeedsCustomer { get; set; }
     }
 
     public partial class GetSupportCasesResponse
