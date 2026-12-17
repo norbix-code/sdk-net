@@ -1,0 +1,22 @@
+﻿{
+  Sent: {
+    Method: GET,
+    Path: /v2/code/marketplace/listings/ml_composio_gmail/tools,
+    Query: ?pageSize=1&startingAfter=GMAIL_A&prefix=gmail_fetch,
+    Headers: {
+      Authorization: Bearer test-bearer,
+      norbix-account-id: test-account,
+      norbix-project-id: test-project
+    }
+  },
+  Tools: [
+    {
+      Key: GMAIL_FETCH_EMAILS,
+      Name: Fetch emails,
+      Description: Read messages from the inbox,
+      ReadOnly: true
+    }
+  ],
+  Total: 3,
+  HasMore: true
+}
