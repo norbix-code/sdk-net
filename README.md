@@ -1447,6 +1447,29 @@ foreach (var tool in catalog?.Tools ?? [])
     Console.WriteLine($"{tool.Name} {(tool.ReadOnlyHint == true ? "read-only" : "writes")}");
 ```
 
+## Marketplace listings — tools before you connect
+
+`Code.GetMarketplaceListingToolsAsync`
+(`GET /{version}/code/marketplace/listings/{ListingViewId}/tools`) pages a
+listing's tools before any connection exists: a Composio listing's toolkit
+tools or another listing's functions, sorted by `Key`. `PageSize` is 1 to 100
+(default 25), `StartingAfter` takes the last key of the previous page and
+`Prefix` narrows by key or name (any case). The answer carries `Tools` (`Key`,
+`Name`, `Description`, `ReadOnly`), `Total` and `HasMore`.
+
+```csharp
+string? after = null;
+do
+{
+    var page = await hub.Code.GetMarketplaceListingToolsAsync(new GetMarketplaceListingTools
+    {
+        ListingViewId = "ml_composio_gmail", Prefix = "GMAIL_FETCH", PageSize = 50, StartingAfter = after,
+    });
+    foreach (var tool in page?.Tools ?? []) Console.WriteLine($"{tool.Key} {tool.Name}");
+    after = page?.HasMore == true ? page.Tools[^1].Key : null;
+} while (after is not null);
+```
+
 ## Marketplace connections — access
 
 Who may use a connection is set per role with generated access packages
