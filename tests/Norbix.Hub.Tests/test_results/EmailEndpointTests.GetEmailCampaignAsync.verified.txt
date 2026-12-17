@@ -32,9 +32,9 @@
         test-string
       ],
       TestOfIntegrationId: Guid_1,
+      TransactionalKind: test-transactionalKind,
       TemplateIsSystem: true,
       ViewId: Guid_1,
-      CreatedOn: DateTime_1,
       ForceCampaignLanguage: false
     },
     ResponseStatus: {

@@ -1,0 +1,11 @@
+﻿{
+  Sent: {
+    Method: GET,
+    Path: /v2/membership/users,
+    Query: ?pageSize=2&ids=ct_3dmq99Q8Qqk93jitChgNGW&ids=usr_2R5So1Lbfc7MNr5lkY522S,
+    Headers: {
+      Authorization: Bearer test-api-key,
+      norbix-project-id: test-project
+    }
+  }
+}

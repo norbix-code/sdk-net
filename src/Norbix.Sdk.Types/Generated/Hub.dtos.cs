@@ -1643,6 +1643,9 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual string? ApiHost { get; set; }
 
         [DataMember]
+        public virtual DateTime? CreatedOn { get; set; }
+
+        [DataMember]
         public virtual string? Description { get; set; }
 
         [DataMember]
@@ -1821,6 +1824,9 @@ namespace Norbix.Sdk.Types.Hub;
 
         [DataMember]
         public virtual string UniqueName { get; set; }
+
+        [DataMember]
+        public virtual DateTime? CreatedOn { get; set; }
 
         [DataMember]
         public virtual ProjectRegionDto? PrimaryRegion { get; set; }
@@ -3448,6 +3454,15 @@ namespace Norbix.Sdk.Types.Hub;
 
         [DataMember]
         public virtual string? TransactionalKind { get; set; }
+
+        [DataMember]
+        public virtual string? TemplateId { get; set; }
+
+        [DataMember]
+        public virtual string? TemplateName { get; set; }
+
+        [DataMember]
+        public virtual string? Env { get; set; }
     }
 
     public partial class EmailCampaignDeliverySettingsDto
@@ -3485,6 +3500,9 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual string? TestOfIntegrationId { get; set; }
 
         [DataMember]
+        public virtual string? TransactionalKind { get; set; }
+
+        [DataMember]
         public virtual bool TemplateIsSystem { get; set; }
     }
 
@@ -3520,6 +3538,9 @@ namespace Norbix.Sdk.Types.Hub;
 
         [DataMember]
         public virtual string? TestOfIntegrationId { get; set; }
+
+        [DataMember]
+        public virtual string? TransactionalKind { get; set; }
     }
 
     public enum EmailRecipientField
@@ -5137,6 +5158,12 @@ namespace Norbix.Sdk.Types.Hub;
 
         [DataMember]
         public virtual string? Error { get; set; }
+
+        [DataMember]
+        public virtual string? ErrorCode { get; set; }
+
+        [DataMember]
+        public virtual string? ErrorText { get; set; }
 
         [DataMember]
         public virtual string? VendorRequestId { get; set; }
@@ -8234,6 +8261,7 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual HashSet<string>? Roles { get; set; }
         public virtual HashSet<string>? PushDevices { get; set; }
         public virtual HashSet<string>? Tags { get; set; }
+        public virtual string? Provider { get; set; }
         public virtual AuthStatus Status { get; set; }
         public virtual DateTime CreatedOn { get; set; }
         public virtual DateTime ModifiedOn { get; set; }
@@ -17255,6 +17283,11 @@ namespace Norbix.Sdk.Types.Hub;
         ///Contact tags; the contact carries any of them.
         ///</summary>
         public virtual string[]? Tags { get; set; }
+
+        ///<summary>
+        ///Exact contact ids (ct_…) or login ids (usr_…), at most 200: the contacts with any of them, with their names. Use it to show a name next to the usr_… ids of runs or per-user folders in one call; set pageSize to the number of ids.
+        ///</summary>
+        public virtual string[]? Ids { get; set; }
     }
 
     public partial class GetAllContactsResponse
