@@ -1,7 +1,7 @@
 ﻿{
   Target: Hub,
   Group: code,
-  Count: 77,
+  Count: 78,
   Endpoints: [
     {
       Target: Hub,
@@ -1785,6 +1785,42 @@
           StartingAfter: cursor-start,
           EndingBefore: cursor-end
         },
+        ResponseStatus: {
+          IsSuccess: true
+        }
+      }
+    },
+    {
+      Target: Hub,
+      Group: code,
+      MethodName: GetMarketplaceListingToolsAsync,
+      RequestType: GetMarketplaceListingTools,
+      HttpMethod: GET,
+      Path: /{version}/code/marketplace/listings/{ListingViewId}/tools,
+      PathParams: [
+        ListingViewId
+      ],
+      IsAccountScoped: false,
+      IsUnauthenticated: false,
+      Sent: {
+        Method: GET,
+        Path: /v2/code/marketplace/listings/{guid}/tools,
+        Query: ?pageSize=1&startingAfter=test-startingAfter&prefix=test-prefix&env=test-env,
+        Headers: {
+          Authorization: Bearer test-bearer,
+          norbix-account-id: test-account,
+          norbix-project-id: test-project
+        }
+      },
+      ResponseType: GetMarketplaceListingToolsResponse,
+      Response: {
+        Tools: [
+          {
+            ReadOnly: false
+          }
+        ],
+        Total: 7,
+        HasMore: true,
         ResponseStatus: {
           IsSuccess: true
         }

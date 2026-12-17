@@ -152,7 +152,7 @@
       Sent: {
         Method: GET,
         Path: /v2/support/cases,
-        Query: ?pagingArgs=Norbix.Sdk.Types.Hub.PagingArgs,
+        Query: ?pagingArgs=Norbix.Sdk.Types.Hub.PagingArgs&needsCustomer=True,
         Headers: {
           Authorization: Bearer test-bearer,
           norbix-account-id: test-account,
