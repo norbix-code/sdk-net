@@ -37,8 +37,8 @@
         {}
       ],
       TransactionalKind: test-transactionalKind,
-      CampaignId: Guid_1,
-      BatchId: Guid_1
+      TemplateId: Guid_1,
+      TemplateName: test-templateName
     },
     ResponseStatus: {
       IsSuccess: true

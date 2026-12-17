@@ -209,9 +209,9 @@
             test-string
           ],
           TestOfIntegrationId: Guid_1,
+          TransactionalKind: test-transactionalKind,
           TemplateIsSystem: true,
           ViewId: Guid_1,
-          CreatedOn: DateTime_1,
           ForceCampaignLanguage: false
         },
         ResponseStatus: {
@@ -296,8 +296,8 @@
             {}
           ],
           TransactionalKind: test-transactionalKind,
-          CampaignId: Guid_1,
-          BatchId: Guid_1
+          TemplateId: Guid_1,
+          TemplateName: test-templateName
         },
         ResponseStatus: {
           IsSuccess: true
