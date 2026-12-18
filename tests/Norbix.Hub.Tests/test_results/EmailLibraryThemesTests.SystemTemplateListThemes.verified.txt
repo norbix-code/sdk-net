@@ -1,0 +1,19 @@
+﻿{
+  Read: [
+    {
+      Id: tpl_modern,
+      Theme: Modern
+    },
+    {
+      Id: tpl_midnight,
+      Theme: Midnight
+    }
+  ],
+  Values: [
+    Text,
+    Branded,
+    Creative,
+    Modern,
+    Midnight
+  ]
+}
