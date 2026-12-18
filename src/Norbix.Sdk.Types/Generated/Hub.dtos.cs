@@ -587,6 +587,8 @@ namespace Norbix.Sdk.Types.Hub;
         Text,
         Branded,
         Creative,
+        Modern,
+        Midnight,
     }
 
     public enum TokenMappingResolverType
@@ -3431,6 +3433,12 @@ namespace Norbix.Sdk.Types.Hub;
     {
         [DataMember]
         public virtual EmailRecipientsDto? Recipients { get; set; }
+
+        [DataMember]
+        public virtual long? MessageCount { get; set; }
+
+        [DataMember]
+        public virtual DateTime? LastMessageOn { get; set; }
     }
 
     [DataContract]
@@ -11211,24 +11219,45 @@ namespace Norbix.Sdk.Types.Hub;
     [DataContract]
     public partial class SseDeliverySettingsDto
     {
+        ///<summary>
+        ///Who receives the event. 'ToCurrentUser' (default): the user the event is about — in a trigger the user who caused the event; in a workflow step the trigger's user, else the workflow's execution identity (a run started by a queue, a schedule or another workflow has no signed-in user, so use ToSpecifiedUsers there). 'ToSpecifiedUsers': the users in userAuthIds. 'ToAll': every app user connected to the project's in-app channel (project:{projectId}:inapp), never stored in the bell.
+        ///</summary>
         [DataMember]
         public virtual string Audience { get; set; }
 
+        ///<summary>
+        ///ToSpecifiedUsers only (required then): the users to reach, as user ids (usr_…). In a workflow step an entry may be a whole @Model.* binding — e.g. @Model.Request.userId or @Model.Steps.<id>.Output.userId — rendered when the step runs; a rendered value may be a comma list. A rendered value that is not a user id reaches no one and is listed in the step output's 'skipped'; when none is a user id the step fails (audience-invalid).
+        ///</summary>
         [DataMember]
         public virtual HashSet<string>? UserAuthIds { get; set; }
 
+        ///<summary>
+        ///The event name the app listens for (dotted, e.g. picture.progress). Default in a workflow step: workflow.step.{stepId}. The app receives it as the envelope's eventName (SDK: on("picture.progress", …)).
+        ///</summary>
         [DataMember]
         public virtual string? EventName { get; set; }
 
+        ///<summary>
+        ///The payload's 'type' the app switches on. Default: event.
+        ///</summary>
         [DataMember]
         public virtual string? PayloadType { get; set; }
 
+        ///<summary>
+        ///Reserved: not applied yet. Put the values the app needs in mappedTokens.
+        ///</summary>
         [DataMember]
         public virtual string? PayloadTemplate { get; set; }
 
+        ///<summary>
+        ///Also store the event in each recipient's notification inbox (the bell); the live copy then carries notificationId. Only for ToCurrentUser / ToSpecifiedUsers: a ToAll event is live only. Default false.
+        ///</summary>
         [DataMember]
         public virtual bool Persist { get; set; }
 
+        ///<summary>
+        ///The values sent to the app: each { key, value, resolver: "NotSet" } (resolver is required) becomes payload.data.<key>, as text. A value may hold @Model.* bindings (rendered when the step runs). What the app receives: { channel: 'inapp', eventName, projectId, notificationId (persist only), createdAtUtc, payload: { type, data } }; a workflow step's data also has workflowId, runId and stepId; a trigger's data has sourceEvent.
+        ///</summary>
         [DataMember]
         public virtual HashSet<TokenMappingDto>? MappedTokens { get; set; }
     }

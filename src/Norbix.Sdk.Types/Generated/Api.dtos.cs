@@ -3686,6 +3686,12 @@ namespace Norbix.Sdk.Types.Api;
     {
         [DataMember]
         public virtual EmailRecipientsDto? Recipients { get; set; }
+
+        [DataMember]
+        public virtual long? MessageCount { get; set; }
+
+        [DataMember]
+        public virtual DateTime? LastMessageOn { get; set; }
     }
 
     [DataContract]
