@@ -87,7 +87,10 @@ internal sealed class HttpTransport : INorbixTransport, IDisposable
     public HttpTransport(NorbixClientOptions options, HttpClient? httpClient = null, ILogger? logger = null)
     {
         _options = options ?? throw new ArgumentNullException(nameof(options));
-        _http = httpClient ?? new HttpClient();
+        // No cookie jar: a sign-in answers with a session cookie, and one client
+        // serves many people. A kept cookie made the next anonymous call, such
+        // as a sign-up, run as the last person who signed in.
+        _http = httpClient ?? new HttpClient(new SocketsHttpHandler { UseCookies = false });
         _ownsHttpClient = httpClient is null;
         if (_ownsHttpClient)
         {
