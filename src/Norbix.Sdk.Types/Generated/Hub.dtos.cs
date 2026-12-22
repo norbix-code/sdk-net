@@ -1687,6 +1687,9 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual bool EmailClickTracking { get; set; }
 
         [DataMember]
+        public virtual int? MaxUploadSizeMb { get; set; }
+
+        [DataMember]
         public virtual List<ProjectEnvironmentAdminUrlDto>? EnvironmentAdminUrls { get; set; }
 
         [DataMember]
@@ -6272,7 +6275,7 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual string Id { get; set; }
 
         ///<summary>
-        ///email.send | sms.send | push.send | code.invoke | webhook.call | sse.publish | marketplace.invoke | condition | transform | log | delay | wait | parallel | join | workflow.start | database.find | database.insert | database.update | database.replace | database.delete | ai.invoke | foreach
+        ///email.send | sms.send | push.send | code.invoke | webhook.call | sse.publish | marketplace.invoke | condition | transform | log | delay | wait | parallel | join | workflow.start | database.find | database.insert | database.update | database.replace | database.delete | ai.invoke | foreach | files.delete
         ///</summary>
         [DataMember]
         public virtual string Kind { get; set; }
@@ -9700,6 +9703,7 @@ namespace Norbix.Sdk.Types.Hub;
         : PaymentsIntegrationDto
     {
         public virtual string? WebhookPackageName { get; set; }
+        public virtual string? PushServiceAccountEmail { get; set; }
         public virtual string? MerchantId { get; set; }
         public virtual string? MerchantName { get; set; }
         public virtual string? Gateway { get; set; }
@@ -21102,7 +21106,7 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual string FileContentType { get; set; }
 
         ///<summary>
-        ///Optional. How long the link works, in seconds (default 15 minutes).
+        ///Optional. How long the link works, in seconds (default 15 minutes, 3600 at most).
         ///</summary>
         public virtual int? ExpirationSeconds { get; set; }
     }
@@ -21535,6 +21539,19 @@ namespace Norbix.Sdk.Types.Hub;
         ///Folder prefix to publish, relative to the integration.
         ///</summary>
         public virtual string Path { get; set; }
+    }
+
+    ///<summary>
+    ///Changes the biggest file the project accepts, 1 to 5120 MB (500 MB until you change it). A bigger upload is refused when it is committed, and an import from a link stops at the limit.
+    ///</summary>
+    [NorbixRoute("/{version}/files/settings/max-upload-size", "PATCH")]
+    public partial class UpdateFilesMaxUploadSize
+        : CodeMashRequestBase, INorbixRequest<EmptyResponse>
+    {
+        ///<summary>
+        ///The limit for one file, in MB: 1 to 5120.
+        ///</summary>
+        public virtual int MaxUploadSizeMb { get; set; }
     }
 
     [NorbixRoute("/{version}/files/triggers/{triggerId}", "DELETE")]
@@ -23304,6 +23321,11 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual CloudAuthMode? AuthMode { get; set; }
 
         public virtual string WebhookPackageName { get; set; }
+        ///<summary>
+        ///Required: the email of the service account the Pub/Sub push subscription uses for authentication (…gserviceaccount.com). Norbix accepts a notification only when its token was signed for this account and its audience is the integration's webhook URL. It may differ from serviceAccountEmail, which reads Google Play.
+        ///</summary>
+        public virtual string PushServiceAccountEmail { get; set; }
+
         public virtual string? MerchantId { get; set; }
         public virtual string? MerchantName { get; set; }
         public virtual string? Gateway { get; set; }

@@ -7380,7 +7380,7 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string FileContentType { get; set; }
 
         ///<summary>
-        ///Optional. How long the link works, in seconds (default 15 minutes).
+        ///Optional. How long the link works, in seconds (default 15 minutes, 3600 at most).
         ///</summary>
         public virtual int? ExpirationSeconds { get; set; }
     }
