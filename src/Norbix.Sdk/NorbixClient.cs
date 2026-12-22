@@ -69,6 +69,7 @@ public sealed partial class NorbixApiClient : IDisposable, IAsyncDisposable
         ArgumentNullException.ThrowIfNull(options);
         _options = options.Clone().ApplyEnvironment();
         _options.Validate();
+        _options.SignOutTracked = true;
 
         _transport = new HttpTransport(_options);
         _ownsTransport = true;
@@ -90,6 +91,7 @@ public sealed partial class NorbixApiClient : IDisposable, IAsyncDisposable
         ArgumentNullException.ThrowIfNull(handler);
         _options = options.Clone().ApplyEnvironment();
         _options.Validate();
+        _options.SignOutTracked = true;
 
         var http = new HttpClient(handler) { Timeout = _options.Timeout };
         _transport = new HttpTransport(_options, http);
@@ -112,6 +114,7 @@ public sealed partial class NorbixApiClient : IDisposable, IAsyncDisposable
         ArgumentNullException.ThrowIfNull(httpClient);
         _options = options.Clone().ApplyEnvironment();
         _options.Validate();
+        _options.SignOutTracked = true;
 
         _transport = new HttpTransport(_options, httpClient, logger);
         _ownsTransport = true;
@@ -119,11 +122,21 @@ public sealed partial class NorbixApiClient : IDisposable, IAsyncDisposable
         InitializeModules();
     }
 
-    /// <summary>True when the client has either an API key or a bearer token.</summary>
+    /// <summary>
+    /// True when the next call would carry a bearer token or an API key. False
+    /// once the user token was taken off a client that held one: such a client
+    /// does not go on with its API key.
+    /// </summary>
     public bool IsAuthenticated =>
-        !string.IsNullOrEmpty(_options.BearerToken) || !string.IsNullOrEmpty(_options.ApiKey);
+        !string.IsNullOrEmpty(_options.BearerToken) || _options.UsableApiKey is not null;
 
-    /// <summary>Read-only snapshot of the current options. Useful for diagnostics.</summary>
+    /// <summary>
+    /// The options this client works with. Useful for diagnostics. Setting
+    /// <c>BearerToken</c> to null or "" here, on a client that holds a token,
+    /// signs the client out: it does not fall back to <c>ApiKey</c> (or
+    /// <c>NORBIX_API_KEY</c>), and neither do clients made from it, until a
+    /// token or an API key is set again.
+    /// </summary>
     public NorbixClientOptions Options => _options;
 
     /// <summary>Internal access for the source-generated module classes — no public API leak.</summary>
@@ -216,7 +229,12 @@ public sealed partial class NorbixApiClient : IDisposable, IAsyncDisposable
         return new Client(o, _transport.HttpClient, _transport.Logger);
     }
 
-    /// <summary>Create a new client without a JWT bearer token (falls back to ApiKey if configured).</summary>
+    /// <summary>
+    /// Create a new client without a JWT bearer token (falls back to ApiKey if
+    /// configured). Not on a client that was signed out by clearing
+    /// <c>Options.BearerToken</c>, and not on a function event's run-as client:
+    /// those give a client with no credentials.
+    /// </summary>
     public Client WithoutBearerToken() => WithBearerToken(null);
 
     /// <summary>
