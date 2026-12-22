@@ -105,6 +105,10 @@ var asService = client.WithoutBearerToken(); // falls back to ApiKey if configur
 var forOtherProject = client.WithScope("proj_456");
 ```
 
+**Signing a person out.** A client that holds a person's token never goes on with the API key when that token is taken off it. Set `client.Options.BearerToken = null` (or `""`) and the client is signed out: a call that needs credentials throws `NORBIX_NOT_AUTHENTICATED` and sends nothing, `IsAuthenticated` is `false`, and public routes still go out with no `Authorization` header. This holds even when `ApiKey` or `NORBIX_API_KEY` is set, and for every client made from the signed-out one (`WithEnv`, `WithScope`, `WithRegion`, `WithLanguage`, `WithoutBearerToken`). To use it again, give it a token (`WithBearerToken(token)`) or a key (`WithApiKey(key)`, or set `client.Options.ApiKey`).
+
+A client that never held a token is not changed: a key client stays a key client. `WithoutBearerToken()` on a client that still holds its token gives a service client that uses the API key, as before.
+
 ### Sessions
 
 A project user's sign-in lasts **12 hours**, sliding: every call keeps it alive. With `RememberMe = true` it lasts **30 days**, sliding. It never lasts more than **90 days** from the sign-in; after that the user signs in again. `LoginAsync` always sends `RememberMe` (`false` when you leave it empty).
@@ -1276,7 +1280,9 @@ name, the data of the source event, a short-lived bearer token for the
 run-as service user and your own config. `CodeFunctionEvent` (in
 `Norbix.Hub`) parses it and hands out typed views; `CreateClientOptions()`
 turns the token and the deployment urls into the options either client
-takes. Your function is a separate project that references `Norbix.Hub`
+takes. A client made from these options sends the run-as token and nothing
+else: it never takes `NORBIX_API_KEY` or `NORBIX_BEARER_TOKEN` from the
+function's environment. Your function is a separate project that references `Norbix.Hub`
 (the envelope) and, when it writes project data, `Norbix.Api`.
 
 ```csharp
