@@ -43,6 +43,18 @@ public sealed class HubFilesEndpointTests
     }
 
     [Test]
+    public async Task UpdateFilesMaxUploadSize_sends_the_limit()
+    {
+        using var fixture = NorbixTestFixture.Create();
+        fixture.RespondNoContentDefault();
+
+        await fixture.Client.Files.UpdateFilesMaxUploadSizeAsync(
+            new UpdateFilesMaxUploadSize { MaxUploadSizeMb = 1024 });
+
+        await Verifier.Verify(fixture.LastRequest, VerifyConfig.VerifySettings);
+    }
+
+    [Test]
     public async Task GetFolderFiles_sends_integration_id_and_path()
     {
         using var fixture = NorbixTestFixture.Create();
