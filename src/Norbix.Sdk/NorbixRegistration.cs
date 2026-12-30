@@ -17,7 +17,10 @@ internal static class NorbixRegistration
     internal static IHttpClientBuilder AddHttpClient(IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
-        return services.AddHttpClient(NorbixDefaults.HttpClientName);
+        // No cookie jar, as in HttpTransport: the handler is shared by every
+        // client the container gives out.
+        return services.AddHttpClient(NorbixDefaults.HttpClientName)
+            .UseSocketsHttpHandler((handler, _) => handler.UseCookies = false);
     }
 
     /// <summary>
