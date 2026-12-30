@@ -3,9 +3,9 @@
 [← Back to project README](../../README.md)
 
 Every Project-module call of the .NET SDK: the project itself, its settings,
-CORS, languages, regions, admin URL, legal documents, the Admin Portal, the
+CORS, languages, regions, admin URL, the Admin Portal, the
 project AI settings, LLM and MCP integrations, AI service users, the developer
-MCP endpoint, and the public (no sign-in) config and legal reads.
+MCP endpoint, and the public (no sign-in) config read.
 
 The methods are generated at build time from the route attributes in
 `src/Norbix.Sdk.Types/Generated/Hub.dtos.cs` (method name = request class name
@@ -167,27 +167,9 @@ await norbix.Account.UpdateProjectAdminUrlAsync(
     new UpdateProjectAdminUrl { ProjectId = projectId, Url = "https://admin.shop.example.com" });
 ```
 
-## Legal documents
-
-| method | verb | path |
-|---|---|---|
-| `UpdateProjectLegalDocumentsAsync` | `PATCH` | `/account/projects/{projectId}/settings/legal` |
-
-Terms and privacy are Markdown. A saved document is public (see
-[Public config and legal](#public-config-and-legal-no-sign-in)).
-
-```csharp
-await norbix.Account.UpdateProjectLegalDocumentsAsync(new UpdateProjectLegalDocuments
-{
-    ProjectId = projectId,
-    TermsMarkdown = "# Terms\n\n…",
-    PrivacyMarkdown = "# Privacy\n\n…",
-});
-```
-
 ## What the public Admin Portal config shows
 
-The public config ([Public config and legal](#public-config-and-legal-no-sign-in))
+The public config ([Public config](#public-config-no-sign-in))
 always returns the brand (name, colors, logo, icon), the sign-in methods
 (email / phone / username), the password policy, the social providers and the
 passkey yes/no.
@@ -395,7 +377,7 @@ JSON-RPC message (the request's `RequestStream` is not serialized).
 string? raw = await norbix.Account.McpAsync(new McpRequest { Toolsets = "database" });
 ```
 
-## Public config and legal (no sign-in)
+## Public config (no sign-in)
 
 Read by the project's Admin Portal before anyone signs in; the gateway does
 not ask for a key. In an app use the `Norbix.Api` package.
@@ -408,7 +390,6 @@ picture) works the same way.
 | method | verb | path |
 |---|---|---|
 | `GetPublicProjectConfigAsync` | `GET` | `/public/projects/{ProjectId}/config` |
-| `GetPublicProjectLegalAsync` | `GET` | `/public/projects/{ProjectId}/legal/{Kind}` |
 | `GetPublicProjectBrandAssetAsync` | `GET` | `/public/projects/{ProjectId}/brand/{Kind}` (`logo` or `icon`, answers the image bytes) |
 
 ```csharp
@@ -420,13 +401,6 @@ using var app = new NorbixApiClient(new NorbixClientOptions { ProjectId = "proj_
 var config = await app.Public.GetPublicProjectConfigAsync(
     new GetPublicProjectConfig { ProjectId = "proj_123" });
 Console.WriteLine(config!.DisplayName);
-
-var terms = await app.Public.GetPublicProjectLegalAsync(
-    new GetPublicProjectLegal { ProjectId = "proj_123", Kind = "terms" });
-if (terms!.Available)
-    Console.WriteLine(terms.Body);
 ```
 
-`Kind` is `terms` or `privacy`. `Available` is `false` until the project
-saves that document (`UpdateProjectLegalDocumentsAsync`). The `Norbix.Hub`
-package has the same two calls on `norbix.Public`.
+The `Norbix.Hub` package has the same call on `norbix.Public`.

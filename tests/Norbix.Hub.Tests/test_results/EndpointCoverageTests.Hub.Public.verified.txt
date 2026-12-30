@@ -1,7 +1,7 @@
 ﻿{
   Target: Hub,
   Group: public,
-  Count: 3,
+  Count: 2,
   Endpoints: [
     {
       Target: Hub,
@@ -81,35 +81,6 @@
             {}
           ]
         }
-      }
-    },
-    {
-      Target: Hub,
-      Group: public,
-      MethodName: GetPublicProjectLegalAsync,
-      RequestType: GetPublicProjectLegal,
-      HttpMethod: GET,
-      Path: /{version}/public/projects/{ProjectId}/legal/{Kind},
-      PathParams: [
-        ProjectId,
-        Kind
-      ],
-      IsAccountScoped: false,
-      IsUnauthenticated: true,
-      Sent: {
-        Method: GET,
-        Path: /v2/public/projects/{guid}/legal/test-kind,
-        Headers: {
-          norbix-account-id: test-account,
-          norbix-project-id: test-project
-        }
-      },
-      ResponseType: PublicLegalDocumentDto,
-      Response: {
-        Kind: test-kind,
-        Title: test-title,
-        Body: test-body,
-        Available: true
       }
     }
   ]
