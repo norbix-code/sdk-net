@@ -3412,14 +3412,6 @@ namespace Norbix.Sdk.Types.Api;
         public virtual bool Inherited { get; set; }
     }
 
-    public partial class PublicLegalDocumentDto
-    {
-        public virtual string Kind { get; set; }
-        public virtual string? Title { get; set; }
-        public virtual string Body { get; set; }
-        public virtual bool Available { get; set; }
-    }
-
     public partial class PublicPasswordPolicyDto
     {
         public virtual int MinLength { get; set; }
@@ -8432,14 +8424,6 @@ namespace Norbix.Sdk.Types.Api;
     {
         public virtual string? ProjectId { get; set; }
         public virtual string? Env { get; set; }
-    }
-
-    [NorbixRoute("/{version}/public/projects/{ProjectId}/legal/{Kind}", "GET")]
-    public partial class GetPublicProjectLegal
-        : RequestBase, INorbixRequest<PublicLegalDocumentDto>, INorbixOptionalAuth
-    {
-        public virtual string? ProjectId { get; set; }
-        public virtual string? Kind { get; set; }
     }
 
     public partial class CodeMashListPaginationRequestBase

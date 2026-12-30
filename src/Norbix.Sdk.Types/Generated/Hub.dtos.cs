@@ -1705,12 +1705,6 @@ namespace Norbix.Sdk.Types.Hub;
         public virtual ProjectAiSettingsDto? AiChat { get; set; }
 
         [DataMember]
-        public virtual string? LegalTermsMarkdown { get; set; }
-
-        [DataMember]
-        public virtual string? LegalPrivacyMarkdown { get; set; }
-
-        [DataMember]
         public virtual HashSet<string> Environments { get; set; } = [];
 
         [DataMember]
@@ -1904,14 +1898,6 @@ namespace Norbix.Sdk.Types.Hub;
 
         [DataMember(Order=4)]
         public virtual bool Inherited { get; set; }
-    }
-
-    public partial class PublicLegalDocumentDto
-    {
-        public virtual string Kind { get; set; }
-        public virtual string? Title { get; set; }
-        public virtual string Body { get; set; }
-        public virtual bool Available { get; set; }
     }
 
     public partial class PublicPasswordPolicyDto
@@ -13767,24 +13753,6 @@ namespace Norbix.Sdk.Types.Hub;
         ///The complete new list of language codes, e.g. ["en", "de", "lt"].
         ///</summary>
         public virtual HashSet<string> Languages { get; set; } = [];
-    }
-
-    ///<summary>
-    ///Updates the project's public legal documents (Terms & Conditions, Privacy Policy)
-    ///</summary>
-    [NorbixRoute("/{version}/account/projects/{projectId}/settings/legal", "PATCH")]
-    public partial class UpdateProjectLegalDocuments
-        : CodeMashRequestBase, INorbixRequest<EmptyResponse>
-    {
-        ///<summary>
-        ///Terms & Conditions document, Markdown. Null/empty clears it.
-        ///</summary>
-        public virtual string? TermsMarkdown { get; set; }
-
-        ///<summary>
-        ///Privacy Policy document, Markdown. Null/empty clears it.
-        ///</summary>
-        public virtual string? PrivacyMarkdown { get; set; }
     }
 
     ///<summary>
@@ -26733,14 +26701,6 @@ namespace Norbix.Sdk.Types.Hub;
     {
         public virtual string? ProjectId { get; set; }
         public virtual string? Env { get; set; }
-    }
-
-    [NorbixRoute("/{version}/public/projects/{ProjectId}/legal/{Kind}", "GET")]
-    public partial class GetPublicProjectLegal
-        : RequestBase, INorbixRequest<PublicLegalDocumentDto>, INorbixOptionalAuth
-    {
-        public virtual string? ProjectId { get; set; }
-        public virtual string? Kind { get; set; }
     }
 
     public partial class CodeMashListPaginationRequestBase
