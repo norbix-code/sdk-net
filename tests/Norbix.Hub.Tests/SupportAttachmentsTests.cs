@@ -44,6 +44,31 @@ public sealed class SupportAttachmentsTests
     }
 
     [Test]
+    public async Task AddSupportCaseAttachment_with_a_message_id_sends_it_as_a_form_field()
+    {
+        using var fixture = NorbixTestFixture.Create();
+        fixture.Respond("/attachments", new { id = "supf_2" });
+
+        var response = await fixture.Client.AddSupportCaseAttachmentAsync(
+            CaseId, [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A], "screen.png", "image/png", "msg_1");
+
+        var sent = fixture.LastRequest!;
+        var raw = sent.Body as string ?? string.Empty;
+        await Verifier.Verify(
+            new
+            {
+                sent.Method,
+                sent.Path,
+                PartIsNamedFile = raw.Contains("name=file", StringComparison.Ordinal),
+                PartHasContentType = raw.Contains("Content-Type: image/png", StringComparison.Ordinal),
+                MessageIdField = raw.Contains("name=messageId", StringComparison.Ordinal) && raw.Contains("msg_1", StringComparison.Ordinal),
+                MessageIdNotInPath = !sent.Path.Contains("msg_1", StringComparison.Ordinal),
+                response?.Id,
+            },
+            VerifyConfig.VerifySettings);
+    }
+
+    [Test]
     public async Task GetSupportCaseAttachments_lists_the_files_of_a_case()
     {
         using var fixture = NorbixTestFixture.Create();

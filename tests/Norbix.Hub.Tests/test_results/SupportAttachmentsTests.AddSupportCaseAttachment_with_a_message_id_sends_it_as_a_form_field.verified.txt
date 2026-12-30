@@ -1,0 +1,9 @@
+﻿{
+  Method: POST,
+  Path: /v2/support/cases/case_1/attachments,
+  PartIsNamedFile: true,
+  PartHasContentType: true,
+  MessageIdField: true,
+  MessageIdNotInPath: true,
+  Id: supf_2
+}
