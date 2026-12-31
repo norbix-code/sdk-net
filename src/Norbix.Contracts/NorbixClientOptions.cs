@@ -21,11 +21,61 @@ public sealed class NorbixClientOptions
     /// <summary>SDK-default Hub gateway base URL.</summary>
     public const string DefaultHubBaseUrl = "https://hub.norbix.ai";
 
-    /// <summary>Long-lived API key (or <c>NORBIX_API_KEY</c>).</summary>
-    public string? ApiKey { get; set; }
+    private string? _apiKey;
+    private string? _bearerToken;
 
-    /// <summary>Short-lived JWT bearer (or <c>NORBIX_BEARER_TOKEN</c> / <c>LoginAsync</c> on the client).</summary>
-    public string? BearerToken { get; set; }
+    /// <summary>
+    /// Long-lived API key (or <c>NORBIX_API_KEY</c>). Setting a key on a
+    /// client whose user token was taken off makes the client use a key again.
+    /// </summary>
+    public string? ApiKey
+    {
+        get => _apiKey;
+        set
+        {
+            _apiKey = value;
+            if (!string.IsNullOrEmpty(value)) KeyBlocked = false;
+        }
+    }
+
+    /// <summary>
+    /// Short-lived JWT bearer (or <c>NORBIX_BEARER_TOKEN</c> / <c>LoginAsync</c> on the client).
+    /// Setting null or "" on the options of a client that holds a token
+    /// (<c>client.Options</c>) signs that client out: it does not go on with
+    /// <see cref="ApiKey"/>, its next call fails with
+    /// <c>NORBIX_NOT_AUTHENTICATED</c> until a token or a key is set again.
+    /// </summary>
+    public string? BearerToken
+    {
+        get => _bearerToken;
+        set
+        {
+            if (SignOutTracked && string.IsNullOrEmpty(value) && !string.IsNullOrEmpty(_bearerToken))
+            {
+                KeyBlocked = true;
+            }
+            _bearerToken = value;
+        }
+    }
+
+    /// <summary>
+    /// The API key must not stand in for a missing user token. Set when the
+    /// token is taken off a client's own options (a sign-out) and for a
+    /// function event's run-as client; cleared by setting <see cref="ApiKey"/>.
+    /// Copied by <see cref="Clone"/>, so clients made from such a client stay
+    /// signed out.
+    /// </summary>
+    internal bool KeyBlocked { get; set; }
+
+    /// <summary>
+    /// True on the options a client owns. Only there does clearing
+    /// <see cref="BearerToken"/> count as a sign-out; options the app builds
+    /// itself are plain data.
+    /// </summary>
+    internal bool SignOutTracked { get; set; }
+
+    /// <summary>The API key a call may send when there is no user token; null when blocked or unset.</summary>
+    internal string? UsableApiKey => KeyBlocked ? null : NullIfEmpty(_apiKey);
 
     /// <summary>
     /// Called with the new token when the gateway renews a signed-in user's
@@ -148,6 +198,7 @@ public sealed class NorbixClientOptions
             HubVersion = HubVersion,
             Timeout = Timeout,
             OnSessionToken = OnSessionToken,
+            KeyBlocked = KeyBlocked,
         };
 
         foreach (var (k, v) in DefaultHeaders)
@@ -174,8 +225,13 @@ public sealed class NorbixClientOptions
                 ? Environment.GetEnvironmentVariable(key)
                 : (source.TryGetValue(key, out var v) ? v : null);
 
-        ApiKey ??= NullIfEmpty(Read("NORBIX_API_KEY"));
-        BearerToken ??= NullIfEmpty(Read("NORBIX_BEARER_TOKEN"));
+        // A signed-out client, or a function event's run-as client, takes no
+        // credentials from the environment.
+        if (!KeyBlocked)
+        {
+            _apiKey ??= NullIfEmpty(Read("NORBIX_API_KEY"));
+            _bearerToken ??= NullIfEmpty(Read("NORBIX_BEARER_TOKEN"));
+        }
         ProjectId ??= NullIfEmpty(Read("NORBIX_PROJECT_ID"));
         AccountId ??= NullIfEmpty(Read("NORBIX_ACCOUNT_ID"));
 

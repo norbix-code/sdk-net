@@ -121,7 +121,7 @@ internal sealed class HttpTransport : INorbixTransport, IDisposable
             // Public link routes: the link itself is the key. Send a token
             // when there is one (a signed-in caller), never demand one.
             sentBearer = NullIfEmpty(_options.BearerToken);
-            var optionalToken = sentBearer ?? _options.ApiKey;
+            var optionalToken = sentBearer ?? _options.UsableApiKey;
             if (!string.IsNullOrEmpty(optionalToken))
             {
                 request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", optionalToken);
@@ -130,7 +130,7 @@ internal sealed class HttpTransport : INorbixTransport, IDisposable
         else if (spec.Scope != NorbixScope.Unauthenticated)
         {
             sentBearer = NullIfEmpty(_options.BearerToken);
-            var token = sentBearer ?? _options.ApiKey;
+            var token = sentBearer ?? _options.UsableApiKey;
             if (string.IsNullOrEmpty(token))
             {
                 throw new NorbixException(
@@ -541,7 +541,7 @@ internal sealed class HttpTransport : INorbixTransport, IDisposable
         }
 
         var sentBearer = NullIfEmpty(_options.BearerToken);
-        var token = sentBearer ?? _options.ApiKey;
+        var token = sentBearer ?? _options.UsableApiKey;
         if (string.IsNullOrEmpty(token))
         {
             throw new NorbixException(

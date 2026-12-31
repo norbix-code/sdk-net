@@ -341,6 +341,45 @@ public sealed class CodeFunctionEventTests
     }
 
     /// <summary>
+    /// A function runs on a server that has <c>NORBIX_API_KEY</c> set. The
+    /// client for the run-as user sends that user's token and nothing else:
+    /// it never picks the key (or a bearer token) up from the environment,
+    /// also not when the token is taken off or a client is made from it.
+    /// </summary>
+    [Test]
+    public async Task The_run_as_client_never_uses_the_server_key_from_the_environment()
+    {
+        Environment.SetEnvironmentVariable("NORBIX_API_KEY", "sk_server");
+        Environment.SetEnvironmentVariable("NORBIX_BEARER_TOKEN", "jwt_from_env");
+
+        var evt = CodeFunctionEvent.Parse(Samples.DatabaseUpdated);
+        var handler = new MockHttpHandler().RespondNoContentDefault();
+        using var client = new NorbixHubClient(evt.CreateClientOptions(), handler);
+
+        await client.Account.GetProjectEnvironmentsAsync(new GetProjectEnvironments());
+        Assert.That(handler.Requests[^1].Headers["Authorization"], Is.EqualTo("Bearer eyJ.run-as.token"));
+        Assert.That(client.Options.ApiKey, Is.Null, "the run-as client loaded NORBIX_API_KEY");
+
+        using var noToken = client.WithoutBearerToken();
+        AssertNotSignedIn(handler, noToken);
+
+        client.Options.BearerToken = null;
+        AssertNotSignedIn(handler, client);
+    }
+
+    private static void AssertNotSignedIn(MockHttpHandler handler, NorbixHubClient client)
+    {
+        var before = handler.Requests.Count;
+
+        var ex = Assert.ThrowsAsync<NorbixException>(() =>
+            client.Account.GetProjectEnvironmentsAsync(new GetProjectEnvironments()));
+        Assert.That(ex!.Code, Is.EqualTo(NorbixErrorCodes.NotAuthenticated));
+        Assert.That(handler.Requests, Has.Count.EqualTo(before), "a call that needs a sign-in left the client");
+
+        Assert.That(client.IsAuthenticated, Is.False);
+    }
+
+    /// <summary>
     /// One envelope per source, as the gateway's <c>CodeFunctionEnvelopeBuilder</c>
     /// writes them (camelCase, camelCase enums, nulls left out).
     /// </summary>

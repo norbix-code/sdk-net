@@ -274,7 +274,9 @@ public sealed class CodeFunctionEvent
     /// The options a <c>NorbixApiClient</c> / <c>NorbixHubClient</c> takes to act
     /// as the run-as user: the bearer token from <c>context.runAs</c> (valid 15
     /// minutes), the project, account, environment and region of the event and
-    /// the deployment's Hub and Api urls.
+    /// the deployment's Hub and Api urls. A client made from these options
+    /// sends that token and nothing else: it never takes <c>NORBIX_API_KEY</c>
+    /// or <c>NORBIX_BEARER_TOKEN</c> from the function's environment.
     /// </summary>
     /// <exception cref="InvalidOperationException">The envelope carries no run-as token.</exception>
     public NorbixClientOptions CreateClientOptions()
@@ -293,6 +295,7 @@ public sealed class CodeFunctionEvent
             ProjectId = context.ProjectId,
             AccountId = context.AccountId,
             Region = context.Region,
+            KeyBlocked = true,
         };
         if (!string.IsNullOrEmpty(context.Environment))
         {
