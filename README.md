@@ -158,7 +158,7 @@ app.MapGet("/oauth/callback", async (HttpContext http, NorbixApiClient norbix) =
 ```
 
 - `BeginSocialSignIn(provider, returnUrl)` → `{ Url, CodeVerifier }`. The URL carries the project id, a non-PROD env (`WithEnv`), `returnUrl` and the PKCE `codeChallenge`. There are no OAuth modes: where the user lands is only `returnUrl`.
-- `CompleteSocialSignInAsync(returnUrlOrQuery, codeVerifier, provider?)` reads `code`, `provider`, `intent`, `error` from the return URL (or only its query) and gives a `NorbixSocialSignInResult` with exactly one of: `Token` (signed in), `Error` (no call made), or `LinkCode` (an `intent=link` return; no call made — finish it with `LinkIdentityAsync`, below). No code and no error is `Error = "no_code"`. A refused exchange throws `NorbixException` (codes below).
+- `CompleteSocialSignInAsync(returnUrlOrQuery, codeVerifier, provider?)` reads `code`, `provider`, `intent`, `error` (and a merge `ticket`) from the return URL (or only its query) and gives a `NorbixSocialSignInResult` with exactly one of: `Token` (signed in), `Error` (no call made), or `LinkCode` (an `intent=link` return; no call made — finish it with `LinkIdentityAsync`, below). An `error=merge_required` return also sets `MergeRequired` (see [The merge step](#the-merge-step)). No code and no error is `Error = "no_code"`. A refused exchange throws `NorbixException` (codes below).
 - `returnUrl` must be absolute `https` (`http` only on `localhost`) with its origin in the project's allowed origins (CORS), or exactly one of the project's **app return addresses** (Membership → App return addresses in Cloud, or `Hub.Membership.UpdateAppReturnUrlsAsync`; e.g. `myapp://auth/callback`). Without `returnUrl` the gateway comes back to the environment's Admin Portal `/oauth/callback`. A refused `returnUrl` sends the browser to the portal's `/oauth/callback` with `error=return_url_not_allowed` (JSON `-052` when there is no portal).
 - Keep the verifier on the server (the session). The start is also tied to the browser by a short `HttpOnly` cookie, so the return must come back in the same browser.
 - The building blocks are still public: `SocialSignInUrl(provider, returnUrl, codeChallenge)`, `NorbixPkce.Create()` (`{ CodeVerifier, CodeChallenge }`, S256) and `Membership.ExchangeSocialSignInCodeAsync`. `NorbixSocialSignInReturn.Parse(url)` only reads a return URL.
@@ -191,6 +191,57 @@ app.MapPost("/auth/native", async (NativeSignIn body, NorbixApiClient norbix) =>
 - The call sends no `Authorization` header. The generated `Membership.SignInWithSocialIdTokenAsync(new SignInWithSocialIdTokenRequest { … })` is the same route.
 - Refused (`NorbixException`): `CM-ERRORS-MEMBERSHIP-063` (token refused, `context.Reason`), `-049` (provider not offered), `-054` (refused: `email_in_use`, `invite_only`, …).
 
+#### The merge step
+
+A person signs up with e-mail and password in a project that does not verify e-mails, then presses "Continue with Google" with the same e-mail. The gateway does not open a second account and does not refuse with `email_in_use` any more: it answers **`merge_required`** with a short-lived ticket. Ask for the existing account's password once and call `MergeSocialSignInAsync`; the e-mail is verified, the provider is linked and the answer is the same token as the exchange gives.
+
+```csharp
+// Web (the return page): CompleteSocialSignInAsync gives MergeRequired instead of a token.
+var result = await norbix.CompleteSocialSignInAsync(http.Request.QueryString.Value ?? "", verifier);
+if (result.IsMergeRequired)
+{
+    var merge = result.MergeRequired!;              // Provider, Ticket, Email (masked: o***@example.com), CodeVerifier (kept for you)
+    http.Session.SetString("norbix_merge", JsonSerializer.Serialize(merge));
+    return Results.Redirect("/login/merge");        // a page that says "Enter the password of {merge.Email} to connect {merge.Provider}"
+}
+
+// POST /login/merge — the password form (the password travels in the form body, never in a URL).
+app.MapPost("/login/merge", async (HttpContext http, NorbixApiClient norbix) =>
+{
+    var password = (await http.Request.ReadFormAsync())["password"].ToString();
+    var merge = JsonSerializer.Deserialize<NorbixSocialMergeRequired>(http.Session.GetString("norbix_merge")!)!;
+    try
+    {
+        var token = await norbix.MergeSocialSignInAsync(merge.Provider!, merge.Ticket, password, merge.CodeVerifier);
+        http.Session.Remove("norbix_merge");
+        // token.BearerToken, token.UserId … — signed in, e-mail verified, Google linked.
+        return Results.Redirect("/");
+    }
+    catch (NorbixException ex) when (NorbixSocialMergeRequired.AttemptsLeftOf(ex) is { } left && left > 0)
+    {
+        return Results.Redirect($"/login/merge?error=wrong_password&left={left}");   // same ticket, try again
+    }
+    catch (NorbixException ex) when (ex.ErrorCode is NorbixErrorCodes.SocialMergeWrongPassword or NorbixErrorCodes.SocialMergeTicketInvalid)
+    {
+        http.Session.Remove("norbix_merge");
+        return Results.Redirect("/login?error=start_again");   // the ticket is spent or expired: start the sign-in again
+    }
+});
+
+// Native (your server took the phone's ID token): the 409 carries the ticket.
+try { token = await norbix.SignInWithIdTokenAsync(provider, idToken, rawNonce: nonce); }
+catch (NorbixException ex) when (NorbixSocialMergeRequired.FromError(ex) is { } merge)
+{
+    // merge.Ticket, merge.Email, merge.Message, merge.NextStep — ask the phone for the password, then:
+    token = await norbix.MergeSocialSignInAsync(merge.Provider!, merge.Ticket, password);   // no codeVerifier for a native sign-in
+}
+```
+
+- `MergeSocialSignInAsync(provider, ticket, password, codeVerifier?, mode?)` → `POST /{version}/membership/auth/social/{provider}/merge`, no `Authorization` header, same `SocialSignInTokenResponse` as the exchange. `codeVerifier` is the PKCE verifier of the web start (required when the start had a challenge; `MergeRequired.CodeVerifier` keeps it for you); leave it out for a native sign-in. `mode` is `token` (default), `session` or `browserSession`, as on the exchange. The generated `Membership.MergeSocialSignInAsync(new MergeSocialSignInRequest { … })` is the same route.
+- Where `merge_required` shows up: the return page as `?error=merge_required&provider=google&ticket=…&email=o%2A%2A%2A%40example.com` (no code) → `NorbixSocialSignInReturn.Parse(...).IsMergeRequired` / `CompleteSocialSignInAsync(...).MergeRequired`; the ID-token call and the exchange as HTTP 409 `CM-ERRORS-MEMBERSHIP-068` with `context.Reason = merge_required`, `Ticket`, `Provider`, `Email`, `NextStep` → `NorbixSocialMergeRequired.FromError(ex, codeVerifier?)` (null for any other error).
+- Refused merge (`NorbixException`): `CM-ERRORS-MEMBERSHIP-069` (401, wrong password; `context.AttemptsLeft` counts down from 4 — `NorbixSocialMergeRequired.AttemptsLeftOf(ex)`; five tries per ticket, each also counts toward the account's own lockout; at 0 the ticket is spent), `-070` (400, `ticket_invalid`: unknown, used up, expired, another provider, or a wrong or missing `codeVerifier` — then the ticket is spent; start the sign-in again), `-054` (400, `account_locked` or `user_blocked`), `-065` (400, bad `mode`; the ticket is not touched). The codes are `NorbixErrorCodes.SocialMergeRequired`, `SocialMergeWrongPassword`, `SocialMergeTicketInvalid`.
+- Providers: `google`, `apple`, `facebook`, `github`. An older gateway does not know the route (404) and still answers `email_in_use`.
+
 #### The redirect URI to register at the provider
 
 Register the callback Norbix shows, not your return page, in the provider's console (Google: "Authorized redirect URIs"; Apple: the Services ID "Return URLs", plus that host under "Domains and Subdomains"). When the environment has an Admin Portal address, it is the portal's `https://<portal>/auth/social/<provider>/callback`; otherwise the project host:
@@ -203,11 +254,11 @@ One per environment that signs users in (`PROD`, `TEST`, …). Read it, ready to
 
 #### Errors
 
-On the return page (`error=`): `access_denied` (or another provider error), `email_in_use`, `invite_only`, `user_blocked`, `state_mismatch` (the return came back in another browser, or the cookie was lost), `return_url_not_allowed`, `provider_not_available`, `integration_not_configured`, `provider_error`, `account_not_ready`, `no_users_database`, `sign_in_refused`, `no_code`.
+On the return page (`error=`): `access_denied` (or another provider error), `merge_required` (with `ticket` and a masked `email`; see [The merge step](#the-merge-step)), `email_in_use`, `invite_only`, `user_blocked`, `state_mismatch` (the return came back in another browser, or the cookie was lost), `return_url_not_allowed`, `provider_not_available`, `integration_not_configured`, `provider_error`, `account_not_ready`, `no_users_database`, `sign_in_refused`, `no_code`.
 
 At the start (JSON, the browser shows it): `CM-ERRORS-MEMBERSHIP-052` (`returnUrl` refused, or none sent, and the environment has no Admin Portal), `-059` (the challenge is not a 43-character S256).
 
-From the exchange (`NorbixException`): `CM-ERRORS-MEMBERSHIP-051` (code used, expired or unknown), `-058` (PKCE: `context.Reason` `verifier_missing`, `verifier_wrong` or `challenge_missing`; the code is used up — start again). From the link: `-055` (409, the provider account belongs to another user), `-056` (403, not yourself).
+From the exchange (`NorbixException`): `CM-ERRORS-MEMBERSHIP-051` (code used, expired or unknown), `-058` (PKCE: `context.Reason` `verifier_missing`, `verifier_wrong` or `challenge_missing`; the code is used up — start again), `-068` (409, `merge_required`: a password account has the e-mail — the merge step). From the merge: `-069` (401, wrong password, `context.AttemptsLeft`), `-070` (400, ticket invalid). From the link: `-055` (409, the provider account belongs to another user), `-056` (403, not yourself).
 
 #### Link another provider to the signed-in user
 
@@ -569,7 +620,7 @@ The public endpoint surface is generated from gateway DTOs at compile time. The 
 | `echo` | 1 | Smoke-test echo endpoint. |
 | `files` | 14 | List, info, signed URL, upload URL + commit, download, delete one / many, public links, a file by its stored id (`GetFileByIdAsync`), and the resized copies Norbix made of a picture (`GetFileCopiesAsync`). |
 | `logs` | 1 | `WriteLogsAsync` sends your app's own log entries to the project's logs: 1–100 `WriteLogEntry` per call (`Title` up to 200 characters; optional `Level` `information` / `warning` / `error`, `Message`, `EventCode` stored as `app:<code>`, `CorrelationId`, `Timestamp`, `Meta` up to 20 keys). It answers `Accepted` at once — the entries are queued. Over the project's per-minute quota it throws `NorbixException` with `HttpStatus` 429 and `CM-ERRORS-LOGGING-003`; `RetryAfterSeconds` says how many seconds to wait before sending again (the SDK never resends a POST itself); `CM-ERRORS-LOGGING-002` means the Logs module is off. |
-| `membership` | 20 | User CRUD, registration, preferences, roles, and permissions; social sign-in (`ExchangeSocialSignInCodeAsync`) and linking a social account (`StartLinkIdentityAsync`, `LinkIdentityAsync`); e-mail address verification (`VerifyEmailAddressAsync`, `ResendEmailAddressVerificationAsync`). `GetUserAiPlanAsync` (`UserId`) reads the AI plan a user gets from their roles. See [Social sign-in](#social-sign-in) and [E-mail address verification](#e-mail-address-verification). |
+| `membership` | 20 | User CRUD, registration, preferences, roles, and permissions; social sign-in (`ExchangeSocialSignInCodeAsync`, `SignInWithSocialIdTokenAsync`, the merge step `MergeSocialSignInAsync`) and linking a social account (`StartLinkIdentityAsync`, `LinkIdentityAsync`); e-mail address verification (`VerifyEmailAddressAsync`, `ResendEmailAddressVerificationAsync`). `GetUserAiPlanAsync` (`UserId`) reads the AI plan a user gets from their roles. See [Social sign-in](#social-sign-in) and [E-mail address verification](#e-mail-address-verification). |
 | `payments` | 4 | Payment orders and checkout: `CreatePaymentOrderAsync`, `GetPaymentOrderAsync`, `GetPaymentOrdersAsync`, `StartPaymentCheckoutAsync`. See [Payment orders and checkout](#payment-orders-and-checkout). |
 | `public` | 2 | The project's public config and brand logo / icon, read by the Admin Portal before sign-in with no credentials (`GetPublicProjectConfigAsync`, `GetPublicProjectBrandAssetAsync`). See [docs/hub/project.md](./docs/hub/project.md#public-config-no-sign-in). |
 

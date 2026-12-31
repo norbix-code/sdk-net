@@ -1,4 +1,5 @@
 using Norbix.Sdk.Transport;
+using Norbix.Sdk.Types;
 using Norbix.Sdk.Types.Api;
 
 namespace Norbix.Sdk;
@@ -68,7 +69,8 @@ public sealed partial class NorbixApiClient
     /// <c>provider</c>, <c>intent</c> and <c>error</c> from the URL the gateway
     /// sent the browser to (or its query string), then:
     /// <list type="bullet">
-    ///   <item><description><c>error=…</c> → <see cref="NorbixSocialSignInResult.Error"/> (<c>access_denied</c>, <c>email_in_use</c>, <c>state_mismatch</c>, …); no call;</description></item>
+    ///   <item><description><c>error=merge_required&amp;ticket=…</c> → <see cref="NorbixSocialSignInResult.MergeRequired"/> (and <c>Error</c> <c>merge_required</c>); no call. The person already has a password account with this e-mail: ask for that password once and call <see cref="MergeSocialSignInAsync"/> with the ticket and the verifier it carries;</description></item>
+    ///   <item><description>another <c>error=…</c> → <see cref="NorbixSocialSignInResult.Error"/> (<c>access_denied</c>, <c>email_in_use</c>, <c>state_mismatch</c>, …); no call;</description></item>
     ///   <item><description><c>intent=link</c> → <see cref="NorbixSocialSignInResult.LinkCode"/>; no call. Finish it as the signed-in user with <c>Membership.LinkIdentityAsync</c> (and the link's own verifier);</description></item>
     ///   <item><description>a code → one <c>Membership.ExchangeSocialSignInCodeAsync</c> (no <c>Authorization</c> header) → <see cref="NorbixSocialSignInResult.Token"/>;</description></item>
     ///   <item><description>no code and no error → <see cref="NorbixSocialSignInResult.Error"/> <c>no_code</c>.</description></item>
@@ -89,6 +91,14 @@ public sealed partial class NorbixApiClient
     {
         var back = NorbixSocialSignInReturn.Parse(returnUrlOrQuery);
         var name = back.Provider ?? NullIfEmpty(provider);
+        if (back.IsMergeRequired)
+        {
+            // Keep the verifier: the merge call must send the one the start used.
+            return new NorbixSocialSignInResult(name, null, null, back.Error)
+            {
+                MergeRequired = new NorbixSocialMergeRequired(name, back.Ticket!, back.Email, null, null, NullIfEmpty(codeVerifier)),
+            };
+        }
         if (back.Error is not null) return new NorbixSocialSignInResult(name, null, null, back.Error);
         if (back.Code is null) return new NorbixSocialSignInResult(name, null, null, "no_code");
         if (back.IsLink) return new NorbixSocialSignInResult(name, null, back.Code, null);
@@ -153,6 +163,59 @@ public sealed partial class NorbixApiClient
             cancellationToken);
     }
 
+    /// <summary>
+    /// The merge step of a social sign-in. A person who signed up with e-mail
+    /// and password (in a project that does not verify e-mails) and then signs
+    /// in with Google, Apple, Facebook or GitHub on the same address gets
+    /// <c>merge_required</c> instead of a token: on the return page as
+    /// <c>?error=merge_required&amp;ticket=…</c> (<see cref="CompleteSocialSignInAsync"/>
+    /// → <see cref="NorbixSocialSignInResult.MergeRequired"/>), from
+    /// <see cref="SignInWithIdTokenAsync"/> or the exchange as a 409
+    /// <see cref="NorbixException"/> <c>CM-ERRORS-MEMBERSHIP-068</c>
+    /// (<see cref="NorbixSocialMergeRequired.FromError"/>). Ask for the existing
+    /// account's password once and call this:
+    /// <c>POST /{version}/membership/auth/social/{provider}/merge</c>, sent with
+    /// no <c>Authorization</c> header. The e-mail is verified, the provider is
+    /// linked and the answer is the same token as the exchange gives.
+    /// Refused: <c>CM-ERRORS-MEMBERSHIP-069</c> (401, wrong password;
+    /// <c>Errors[0].Context["AttemptsLeft"]</c> counts down from 4 — see
+    /// <see cref="NorbixSocialMergeRequired.AttemptsLeftOf"/>; at 0 the ticket is
+    /// spent), <c>-070</c> (400, the ticket is unknown, used up, expired, of
+    /// another provider, or the verifier is wrong or missing — start the
+    /// sign-in again), <c>-054</c> (400, <c>account_locked</c> or
+    /// <c>user_blocked</c>), <c>-065</c> (400, bad <paramref name="mode"/>).
+    /// An older gateway answers 404 and still says <c>email_in_use</c>.
+    /// </summary>
+    /// <param name="provider"><c>google</c>, <c>apple</c>, <c>facebook</c> or <c>github</c>: the provider the <c>merge_required</c> answer named.</param>
+    /// <param name="ticket">The ticket of the <c>merge_required</c> answer (<see cref="NorbixSocialMergeRequired.Ticket"/>). Short-lived; five password tries.</param>
+    /// <param name="password">The password of the existing account.</param>
+    /// <param name="codeVerifier">The PKCE verifier of the web start (<see cref="NorbixSocialMergeRequired.CodeVerifier"/>); required when the start had a challenge. Null for a native ID-token sign-in.</param>
+    /// <param name="mode"><c>token</c> (default), <c>session</c> or <c>browserSession</c>, as on the exchange.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    public Task<SocialSignInTokenResponse?> MergeSocialSignInAsync(
+        string provider,
+        string ticket,
+        string password,
+        string? codeVerifier = null,
+        string? mode = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(provider);
+        ArgumentException.ThrowIfNullOrEmpty(ticket);
+        ArgumentException.ThrowIfNullOrEmpty(password);
+
+        return Membership.MergeSocialSignInAsync(
+            new MergeSocialSignInRequest
+            {
+                Provider = provider,
+                Ticket = ticket,
+                Password = password,
+                CodeVerifier = NullIfEmpty(codeVerifier),
+                Mode = NullIfEmpty(mode),
+            },
+            cancellationToken);
+    }
+
     private static string? NullIfEmpty(string? value) => string.IsNullOrEmpty(value) ? null : value;
 }
 
@@ -177,6 +240,103 @@ public sealed record NorbixSocialSignInResult(
 {
     /// <summary>True when the exchange gave a token.</summary>
     public bool IsSignedIn => Token is not null;
+
+    /// <summary>
+    /// Set when the return said <c>error=merge_required</c> with a ticket
+    /// (<see cref="Error"/> is <c>merge_required</c> too): the person has a
+    /// password account with the same e-mail. Ask for that password once and
+    /// call <see cref="NorbixApiClient.MergeSocialSignInAsync"/> with
+    /// <see cref="NorbixSocialMergeRequired.Ticket"/> and
+    /// <see cref="NorbixSocialMergeRequired.CodeVerifier"/>. Null otherwise.
+    /// </summary>
+    public NorbixSocialMergeRequired? MergeRequired { get; init; }
+
+    /// <summary>True when <see cref="MergeRequired"/> is set.</summary>
+    public bool IsMergeRequired => MergeRequired is not null;
+}
+
+/// <summary>
+/// A <c>merge_required</c> answer of a social sign-in: the e-mail the provider
+/// vouches for already belongs to a password account of this project. The
+/// merge step (<see cref="NorbixApiClient.MergeSocialSignInAsync"/>) takes
+/// <see cref="Ticket"/>, the existing password and <see cref="CodeVerifier"/>.
+/// </summary>
+/// <param name="Provider">google, apple, facebook or github.</param>
+/// <param name="Ticket">The short-lived merge ticket (five password tries).</param>
+/// <param name="Email">The account's e-mail, masked (<c>o***@example.com</c>); to show, not to send.</param>
+/// <param name="Message">The gateway's words (a JSON answer only; null from a return page).</param>
+/// <param name="NextStep">What the gateway says to do next (a JSON answer only; null from a return page).</param>
+/// <param name="CodeVerifier">The PKCE verifier of the web start, kept for the merge call. Null for a native sign-in.</param>
+public sealed record NorbixSocialMergeRequired(
+    string? Provider,
+    string Ticket,
+    string? Email,
+    string? Message,
+    string? NextStep,
+    string? CodeVerifier)
+{
+    /// <summary>The gateway error code of a <c>merge_required</c> answer (HTTP 409).</summary>
+    public const string ErrorCode = NorbixErrorCodes.SocialMergeRequired;
+
+    /// <summary>
+    /// Reads a <c>merge_required</c> answer out of a failed
+    /// <see cref="NorbixApiClient.SignInWithIdTokenAsync"/> or exchange:
+    /// a <see cref="NorbixException"/> with an error <c>CM-ERRORS-MEMBERSHIP-068</c>
+    /// whose <c>Context</c> carries <c>Reason</c> <c>merge_required</c> and the
+    /// <c>Ticket</c>. Null for any other error (and for null).
+    /// <see cref="CodeVerifier"/> is <paramref name="codeVerifier"/> (null for a
+    /// native sign-in, which has none).
+    /// </summary>
+    public static NorbixSocialMergeRequired? FromError(Exception? error, string? codeVerifier = null)
+    {
+        if (error is not NorbixException failure) return null;
+        foreach (var item in failure.FieldErrors)
+        {
+            if (!string.Equals(item.ErrorCode, ErrorCode, StringComparison.Ordinal)) continue;
+            var reason = ContextValue(item, "Reason");
+            var ticket = ContextValue(item, "Ticket");
+            if (ticket is null || (reason is not null && reason != "merge_required")) continue;
+            return new NorbixSocialMergeRequired(
+                ContextValue(item, "Provider"),
+                ticket,
+                ContextValue(item, "Email"),
+                string.IsNullOrEmpty(item.Message) ? failure.Message : item.Message,
+                ContextValue(item, "NextStep"),
+                string.IsNullOrEmpty(codeVerifier) ? null : codeVerifier);
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// The password tries left after a refused merge (<c>CM-ERRORS-MEMBERSHIP-069</c>,
+    /// HTTP 401, <c>Context["AttemptsLeft"]</c>: 4 … 0; at 0 the ticket is
+    /// spent and the sign-in starts again). Null when <paramref name="error"/> is
+    /// not a wrong-password answer of the merge step.
+    /// </summary>
+    public static int? AttemptsLeftOf(Exception? error)
+    {
+        if (error is not NorbixException failure) return null;
+        foreach (var item in failure.FieldErrors)
+        {
+            if (!string.Equals(item.ErrorCode, NorbixErrorCodes.SocialMergeWrongPassword, StringComparison.Ordinal)) continue;
+            return int.TryParse(ContextValue(item, "AttemptsLeft"), out var left) ? left : null;
+        }
+        return null;
+    }
+
+    private static string? ContextValue(ResponseError item, string key)
+    {
+        if (item.Context is null) return null;
+        if (item.Context.TryGetValue(key, out var exact)) return string.IsNullOrEmpty(exact) ? null : exact;
+        foreach (var pair in item.Context)
+        {
+            if (string.Equals(pair.Key, key, StringComparison.OrdinalIgnoreCase))
+            {
+                return string.IsNullOrEmpty(pair.Value) ? null : pair.Value;
+            }
+        }
+        return null;
+    }
 }
 
 /// <summary>What the gateway put on the return URL of a social sign-in or a link.</summary>
@@ -186,6 +346,15 @@ public sealed record NorbixSocialSignInResult(
 /// <param name="Error">The error value, when the sign-in did not finish.</param>
 public sealed record NorbixSocialSignInReturn(string? Code, string? Provider, bool IsLink, string? Error)
 {
+    /// <summary>The merge ticket of an <c>error=merge_required</c> return; null otherwise.</summary>
+    public string? Ticket { get; init; }
+
+    /// <summary>The masked e-mail (<c>o***@example.com</c>) of an <c>error=merge_required</c> return; null otherwise.</summary>
+    public string? Email { get; init; }
+
+    /// <summary>True for <c>error=merge_required</c> with a <c>ticket</c>: the merge step is next.</summary>
+    public bool IsMergeRequired => Error == "merge_required" && Ticket is not null;
+
     /// <summary>
     /// Reads a return URL or its query string. Unknown parameters are ignored;
     /// an empty value counts as missing. Never throws.
@@ -208,7 +377,7 @@ public sealed record NorbixSocialSignInReturn(string? Code, string? Provider, bo
             text = q >= 0 ? text[(q + 1)..] : string.Empty;
         }
 
-        string? code = null, provider = null, intent = null, error = null;
+        string? code = null, provider = null, intent = null, error = null, ticket = null, email = null;
         foreach (var pair in text.Split('&', StringSplitOptions.RemoveEmptyEntries))
         {
             var eq = pair.IndexOf('=');
@@ -221,9 +390,17 @@ public sealed record NorbixSocialSignInReturn(string? Code, string? Provider, bo
                 case "provider": provider ??= value; break;
                 case "intent": intent ??= value; break;
                 case "error": error ??= value; break;
+                case "ticket": ticket ??= value; break;
+                case "email": email ??= value; break;
             }
         }
-        return new NorbixSocialSignInReturn(code, provider, string.Equals(intent, "link", StringComparison.Ordinal), error);
+        // ticket and email belong to a merge_required return only.
+        var merge = error == "merge_required";
+        return new NorbixSocialSignInReturn(code, provider, string.Equals(intent, "link", StringComparison.Ordinal), error)
+        {
+            Ticket = merge ? ticket : null,
+            Email = merge ? email : null,
+        };
     }
 
     private static string Decode(string value) => Uri.UnescapeDataString(value.Replace('+', ' '));

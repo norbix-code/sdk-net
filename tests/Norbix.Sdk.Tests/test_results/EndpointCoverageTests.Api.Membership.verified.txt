@@ -1,7 +1,7 @@
 ﻿{
   Target: Api,
   Group: membership,
-  Count: 61,
+  Count: 62,
   Endpoints: [
     {
       Target: Api,
@@ -1660,6 +1660,49 @@
           rawNonce: test-rawNonce,
           givenName: test-givenName,
           familyName: test-familyName,
+          mode: test-mode,
+          env: test-env
+        }
+      },
+      ResponseType: SocialSignInTokenResponse,
+      Response: {
+        BearerToken: test-bearerToken,
+        SessionId: Guid_1,
+        UserId: Guid_1,
+        DisplayName: test-displayName,
+        ExpiresAt: DateTime_1,
+        Meta: {
+          sample-key: test-string
+        },
+        ResponseStatus: {
+          IsSuccess: true
+        }
+      }
+    },
+    {
+      Target: Api,
+      Group: membership,
+      MethodName: MergeSocialSignInAsync,
+      RequestType: MergeSocialSignInRequest,
+      HttpMethod: POST,
+      Path: /{version}/membership/auth/social/{Provider}/merge,
+      PathParams: [
+        Provider
+      ],
+      IsAccountScoped: false,
+      IsUnauthenticated: true,
+      Sent: {
+        Method: POST,
+        Path: /v2/membership/auth/social/test-provider/merge,
+        Headers: {
+          Content-Type: application/json; charset=utf-8,
+          norbix-account-id: test-account,
+          norbix-project-id: test-project
+        },
+        Body: {
+          ticket: test-ticket,
+          password: test-password,
+          codeVerifier: test-codeVerifier,
           mode: test-mode,
           env: test-env
         }

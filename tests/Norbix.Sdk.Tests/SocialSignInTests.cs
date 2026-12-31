@@ -1,5 +1,7 @@
+using System.Net;
 using System.Text.Json;
 using Norbix.Sdk.Tests.Helpers;
+using Norbix.Sdk.Types;
 using Norbix.Sdk.Types.Api;
 using NUnit.Framework;
 
@@ -445,5 +447,258 @@ public sealed class SocialSignInTests
 
         Assert.That(BodyJson(fixture.LastRequest), Is.EqualTo("{\"code\":\"c1\",\"codeVerifier\":\"" + Verifier + "\"}"));
         Assert.That(result.IsSignedIn, Is.True);
+    }
+    // ── The merge step: a password account already has the e-mail ──
+
+    private const string MergeRequired409 =
+        """
+        {"responseStatus":{"errorCode":"CM-ERRORS-MEMBERSHIP-068","message":"An account with this e-mail already exists. Enter its password to connect Google.",
+        "errors":[{"errorCode":"CM-ERRORS-MEMBERSHIP-068","message":"An account with this e-mail already exists. Enter its password to connect Google.",
+        "context":{"Reason":"merge_required","NextStep":"Ask for the password of the existing account and call the merge route.","Provider":"google","Email":"o***@example.com","Ticket":"tk_123"}}]}}
+        """;
+
+    [Test]
+    public async Task MergeSocialSignIn_posts_ticket_password_and_verifier_without_a_token()
+    {
+        using var fixture = NorbixTestFixture.Create(o => o.BearerToken = "old.jwt");
+        fixture.Respond("/membership/auth/social/google/merge", new
+        {
+            bearerToken = "a.b.c",
+            userId = "usr_1",
+            displayName = "Anna",
+            expiresAt = "2026-12-31T10:00:00Z",
+            meta = new Dictionary<string, string> { ["credentialVersion"] = "v8" },
+        });
+
+        var answer = await fixture.Client.MergeSocialSignInAsync("google", "tk_123", "pw-secret", Verifier);
+
+        var sent = fixture.LastRequest!;
+        Assert.That(sent.Method, Is.EqualTo("POST"));
+        Assert.That(sent.Path, Is.EqualTo("/v2/membership/auth/social/google/merge"));
+        Assert.That(
+            BodyJson(sent),
+            Is.EqualTo("{\"ticket\":\"tk_123\",\"password\":\"pw-secret\",\"codeVerifier\":\"" + Verifier + "\"}"));
+        Assert.That(sent.Headers.ContainsKey("Authorization"), Is.False, "the merge is a sign-in: no key, no old JWT");
+        Assert.That(sent.Headers["norbix-project-id"], Is.EqualTo("test-project"));
+        Assert.That(answer!.BearerToken, Is.EqualTo("a.b.c"));
+        Assert.That(answer.UserId, Is.EqualTo("usr_1"));
+        Assert.That(answer.Meta!["credentialVersion"], Is.EqualTo("v8"));
+    }
+
+    [Test]
+    public async Task MergeSocialSignIn_of_a_native_sign_in_sends_no_verifier_and_the_mode()
+    {
+        using var fixture = NorbixTestFixture.Create();
+        fixture.Respond("/membership/auth/social/apple/merge", new { sessionId = "ses_1", userId = "usr_1" });
+
+        var answer = await fixture.Client.MergeSocialSignInAsync("apple", "tk_123", "pw-secret", codeVerifier: null, mode: "session");
+
+        Assert.That(fixture.LastRequest!.Path, Is.EqualTo("/v2/membership/auth/social/apple/merge"));
+        Assert.That(BodyJson(fixture.LastRequest), Is.EqualTo("""{"ticket":"tk_123","password":"pw-secret","mode":"session"}"""));
+        Assert.That(answer!.SessionId, Is.EqualTo("ses_1"));
+        Assert.That(answer.BearerToken, Is.Null);
+    }
+
+    [Test]
+    public async Task MergeSocialSignIn_generated_call_is_the_same_route()
+    {
+        using var fixture = NorbixTestFixture.Create();
+        fixture.Respond("/membership/auth/social/github/merge", new { bearerToken = "a.b.c" });
+
+        await fixture.Client.Membership.MergeSocialSignInAsync(
+            new MergeSocialSignInRequest { Provider = "github", Ticket = "tk_1", Password = "pw" });
+
+        Assert.That(fixture.LastRequest!.Path, Is.EqualTo("/v2/membership/auth/social/github/merge"));
+        Assert.That(BodyJson(fixture.LastRequest), Is.EqualTo("""{"ticket":"tk_1","password":"pw"}"""));
+        Assert.That(fixture.LastRequest.Headers.ContainsKey("Authorization"), Is.False);
+    }
+
+    [Test]
+    public void MergeSocialSignIn_without_provider_ticket_or_password_throws_before_any_call()
+    {
+        using var fixture = NorbixTestFixture.Create();
+
+        Assert.ThrowsAsync<ArgumentException>(() => fixture.Client.MergeSocialSignInAsync("", "tk", "pw"));
+        Assert.ThrowsAsync<ArgumentException>(() => fixture.Client.MergeSocialSignInAsync("google", "", "pw"));
+        Assert.ThrowsAsync<ArgumentException>(() => fixture.Client.MergeSocialSignInAsync("google", "tk", ""));
+        Assert.That(fixture.RecordedRequests, Is.Empty);
+    }
+
+    [Test]
+    public void SocialSignInReturn_Parse_reads_a_merge_required_return_with_its_ticket_and_masked_email()
+    {
+        var back = NorbixSocialSignInReturn.Parse(
+            "https://app.test/cb?error=merge_required&provider=google&ticket=tk_123&email=o%2A%2A%2A%40example.com");
+
+        Assert.That(back.IsMergeRequired, Is.True);
+        Assert.That(back.Error, Is.EqualTo("merge_required"));
+        Assert.That(back.Provider, Is.EqualTo("google"));
+        Assert.That(back.Ticket, Is.EqualTo("tk_123"));
+        Assert.That(back.Email, Is.EqualTo("o***@example.com"));
+        Assert.That(back.Code, Is.Null);
+        Assert.That(back.IsLink, Is.False);
+    }
+
+    [TestCase("?error=merge_required&provider=google", "merge_required")]
+    [TestCase("?error=email_in_use&provider=google&ticket=tk_1", "email_in_use")]
+    public void SocialSignInReturn_Parse_without_a_ticket_or_another_error_is_not_merge_required(string back, string error)
+    {
+        var parsed = NorbixSocialSignInReturn.Parse(back);
+
+        Assert.That(parsed.IsMergeRequired, Is.False);
+        Assert.That(parsed.Ticket, Is.Null);
+        Assert.That(parsed.Error, Is.EqualTo(error));
+    }
+
+    [Test]
+    public async Task CompleteSocialSignIn_of_a_merge_required_return_hands_back_ticket_email_and_the_verifier_without_a_call()
+    {
+        using var fixture = NorbixTestFixture.Create();
+
+        var result = await fixture.Client.CompleteSocialSignInAsync(
+            "https://app.test/cb?error=merge_required&provider=google&ticket=tk_123&email=o%2A%2A%2A%40example.com", Verifier);
+
+        Assert.That(fixture.RecordedRequests, Is.Empty);
+        Assert.That(result.IsMergeRequired, Is.True);
+        Assert.That(result.IsSignedIn, Is.False);
+        Assert.That(result.Error, Is.EqualTo("merge_required"));
+        Assert.That(result.LinkCode, Is.Null);
+        Assert.That(result.Provider, Is.EqualTo("google"));
+        var merge = result.MergeRequired!;
+        Assert.That(merge.Provider, Is.EqualTo("google"));
+        Assert.That(merge.Ticket, Is.EqualTo("tk_123"));
+        Assert.That(merge.Email, Is.EqualTo("o***@example.com"));
+        Assert.That(merge.CodeVerifier, Is.EqualTo(Verifier), "the merge call needs the verifier the start used");
+        Assert.That(merge.Message, Is.Null);
+        Assert.That(merge.NextStep, Is.Null);
+    }
+
+    [Test]
+    public async Task CompleteSocialSignIn_then_merge_sends_the_kept_verifier()
+    {
+        using var fixture = NorbixTestFixture.Create();
+        fixture.Respond("/membership/auth/social/google/merge", new { bearerToken = "a.b.c" });
+
+        var result = await fixture.Client.CompleteSocialSignInAsync("?error=merge_required&provider=google&ticket=tk_123", Verifier);
+        var merge = result.MergeRequired!;
+        var token = await fixture.Client.MergeSocialSignInAsync(merge.Provider!, merge.Ticket, "pw-secret", merge.CodeVerifier);
+
+        Assert.That(fixture.RecordedRequests, Has.Count.EqualTo(1));
+        Assert.That(
+            BodyJson(fixture.LastRequest),
+            Is.EqualTo("{\"ticket\":\"tk_123\",\"password\":\"pw-secret\",\"codeVerifier\":\"" + Verifier + "\"}"));
+        Assert.That(token!.BearerToken, Is.EqualTo("a.b.c"));
+    }
+
+    [Test]
+    public void MergeRequired_FromError_reads_the_409_of_a_native_sign_in()
+    {
+        using var fixture = NorbixTestFixture.Create();
+        fixture.RespondText("/membership/auth/social/google/id-token", MergeRequired409, HttpStatusCode.Conflict, "application/json");
+
+        var error = Assert.ThrowsAsync<NorbixException>(
+            () => fixture.Client.SignInWithIdTokenAsync("google", "id.token.jwt"))!;
+
+        Assert.That(error.HttpStatus, Is.EqualTo(409));
+        Assert.That(error.ErrorCode, Is.EqualTo(NorbixErrorCodes.SocialMergeRequired));
+        Assert.That(error.ErrorCode, Is.EqualTo("CM-ERRORS-MEMBERSHIP-068"));
+
+        var merge = NorbixSocialMergeRequired.FromError(error)!;
+        Assert.That(merge, Is.Not.Null);
+        Assert.That(merge.Provider, Is.EqualTo("google"));
+        Assert.That(merge.Ticket, Is.EqualTo("tk_123"));
+        Assert.That(merge.Email, Is.EqualTo("o***@example.com"));
+        Assert.That(merge.Message, Is.EqualTo("An account with this e-mail already exists. Enter its password to connect Google."));
+        Assert.That(merge.NextStep, Is.EqualTo("Ask for the password of the existing account and call the merge route."));
+        Assert.That(merge.CodeVerifier, Is.Null, "a native sign-in has no PKCE verifier");
+    }
+
+    [Test]
+    public void MergeRequired_FromError_of_an_exchange_keeps_the_given_verifier()
+    {
+        using var fixture = NorbixTestFixture.Create();
+        fixture.RespondText("/membership/auth/social/google/exchange", MergeRequired409, HttpStatusCode.Conflict, "application/json");
+
+        var error = Assert.ThrowsAsync<NorbixException>(
+            () => fixture.Client.CompleteSocialSignInAsync("?code=c1&provider=google", Verifier))!;
+
+        var merge = NorbixSocialMergeRequired.FromError(error, Verifier)!;
+        Assert.That(merge.Ticket, Is.EqualTo("tk_123"));
+        Assert.That(merge.CodeVerifier, Is.EqualTo(Verifier));
+    }
+
+    [Test]
+    public void MergeRequired_FromError_is_null_for_another_error_or_no_error()
+    {
+        var emailInUse = new NorbixException(
+            "E-mail in use", statusCode: 400, code: "CM-ERRORS-MEMBERSHIP-054",
+            fieldErrors: new[]
+            {
+                new ResponseError
+                {
+                    ErrorCode = "CM-ERRORS-MEMBERSHIP-054",
+                    Context = new Dictionary<string, string?> { ["Reason"] = "email_in_use" },
+                },
+            });
+        var sameCodeNoTicket = new NorbixException(
+            "odd", statusCode: 409, code: NorbixErrorCodes.SocialMergeRequired,
+            fieldErrors: new[] { new ResponseError { ErrorCode = NorbixErrorCodes.SocialMergeRequired } });
+
+        Assert.That(NorbixSocialMergeRequired.FromError(emailInUse), Is.Null);
+        Assert.That(NorbixSocialMergeRequired.FromError(sameCodeNoTicket), Is.Null);
+        Assert.That(NorbixSocialMergeRequired.FromError(new InvalidOperationException("x")), Is.Null);
+        Assert.That(NorbixSocialMergeRequired.FromError(null), Is.Null);
+        Assert.That(NorbixSocialMergeRequired.AttemptsLeftOf(emailInUse), Is.Null);
+    }
+
+    [Test]
+    public void MergeSocialSignIn_with_a_wrong_password_surfaces_the_attempts_left()
+    {
+        using var fixture = NorbixTestFixture.Create();
+        fixture.RespondText(
+            "/membership/auth/social/google/merge",
+            """
+            {"responseStatus":{"errorCode":"CM-ERRORS-MEMBERSHIP-069","message":"Wrong password.",
+            "errors":[{"errorCode":"CM-ERRORS-MEMBERSHIP-069","message":"Wrong password.",
+            "context":{"Reason":"wrong_password","NextStep":"Try again.","AttemptsLeft":"4"}}]}}
+            """,
+            HttpStatusCode.Unauthorized,
+            "application/json");
+
+        var error = Assert.ThrowsAsync<NorbixException>(
+            () => fixture.Client.MergeSocialSignInAsync("google", "tk_123", "nope", Verifier))!;
+
+        Assert.That(error.HttpStatus, Is.EqualTo(401));
+        Assert.That(error.ErrorCode, Is.EqualTo(NorbixErrorCodes.SocialMergeWrongPassword));
+        Assert.That(error.Message, Is.EqualTo("Wrong password."));
+        Assert.That(error.Errors[0].Context!["Reason"], Is.EqualTo("wrong_password"));
+        Assert.That(error.Errors[0].Context!["AttemptsLeft"], Is.EqualTo("4"));
+        Assert.That(NorbixSocialMergeRequired.AttemptsLeftOf(error), Is.EqualTo(4));
+        Assert.That(NorbixSocialMergeRequired.FromError(error), Is.Null);
+        // One request: a 401 on a sign-in is never retried (a retry would spend another try).
+        Assert.That(fixture.RecordedRequests, Has.Count.EqualTo(1));
+    }
+
+    [Test]
+    public void MergeSocialSignIn_with_a_spent_ticket_is_ticket_invalid()
+    {
+        using var fixture = NorbixTestFixture.Create();
+        fixture.RespondText(
+            "/membership/auth/social/google/merge",
+            """
+            {"responseStatus":{"errorCode":"CM-ERRORS-MEMBERSHIP-070","message":"The ticket is no longer valid. Start the sign-in again.",
+            "errors":[{"errorCode":"CM-ERRORS-MEMBERSHIP-070","message":"The ticket is no longer valid. Start the sign-in again.",
+            "context":{"Reason":"ticket_invalid","NextStep":"Start the sign-in again."}}]}}
+            """,
+            HttpStatusCode.BadRequest,
+            "application/json");
+
+        var error = Assert.ThrowsAsync<NorbixException>(
+            () => fixture.Client.MergeSocialSignInAsync("google", "tk_old", "pw", Verifier))!;
+
+        Assert.That(error.HttpStatus, Is.EqualTo(400));
+        Assert.That(error.ErrorCode, Is.EqualTo(NorbixErrorCodes.SocialMergeTicketInvalid));
+        Assert.That(error.Errors[0].Context!["Reason"], Is.EqualTo("ticket_invalid"));
+        Assert.That(NorbixSocialMergeRequired.AttemptsLeftOf(error), Is.Null);
     }
 }

@@ -2823,6 +2823,51 @@ namespace Norbix.Sdk.Types.Api;
         public virtual string? Mode { get; set; }
     }
 
+    // ── HAND-ADDED (not from the contract export yet) ─────────────────────────
+    // The merge step of a social sign-in (gateway feat/social-merge-step,
+    // docs/tasks/social-merge-step.md). Written here, in the generated shape,
+    // until the next types regeneration brings the same DTO from the gateway.
+    // Its INorbixUnauthenticated companion is in SocialSignInEndpoints.cs.
+    ///<summary>
+    ///Membership
+    ///</summary>
+    [NorbixRoute("/{version}/membership/auth/social/{Provider}/merge", "POST")]
+    [DataContract]
+    public partial class MergeSocialSignInRequest
+        : CodeMashRequestBase, INorbixRequest<SocialSignInTokenResponse>, INorbixOptionalAuth
+    {
+        ///<summary>
+        ///google, apple, facebook or github: the provider the merge_required answer named.
+        ///</summary>
+        [DataMember]
+        public virtual string Provider { get; set; }
+
+        ///<summary>
+        ///The ticket from the merge_required answer (context.Ticket of CM-ERRORS-MEMBERSHIP-068, or ticket= on the return page). Short-lived; 5 password tries, then spent.
+        ///</summary>
+        [DataMember]
+        public virtual string Ticket { get; set; }
+
+        ///<summary>
+        ///The password of the existing account with the same e-mail address.
+        ///</summary>
+        [DataMember]
+        public virtual string Password { get; set; }
+
+        ///<summary>
+        ///The PKCE code verifier of a web start. Required when the start had a codeChallenge (a wrong or missing one spends the ticket: CM-ERRORS-MEMBERSHIP-070); leave it out for a native ID-token sign-in.
+        ///</summary>
+        [DataMember]
+        public virtual string? CodeVerifier { get; set; }
+
+        ///<summary>
+        ///How the sign-in ends, as on the exchange: token (default), session or browserSession. Unknown: CM-ERRORS-MEMBERSHIP-065 (the ticket is not touched).
+        ///</summary>
+        [DataMember]
+        public virtual string? Mode { get; set; }
+    }
+    // ── END HAND-ADDED ────────────────────────────────────────────────────────
+
     ///<summary>
     ///Membership
     ///</summary>
