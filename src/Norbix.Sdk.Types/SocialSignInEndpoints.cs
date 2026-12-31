@@ -22,3 +22,9 @@ public partial class ExchangeSocialSignInCodeRequest : INorbixUnauthenticated { 
 // /{version}/membership/auth/social/{Provider}/id-token) is a sign-in too, for
 // the same reason: no Authorization header.
 public partial class SignInWithSocialIdTokenRequest : INorbixUnauthenticated { }
+
+// The merge step (POST /{version}/membership/auth/social/{Provider}/merge)
+// finishes a sign-in that stopped at merge_required: it carries a ticket and
+// the existing account's password, and answers a fresh token. Same reason: no
+// Authorization header.
+public partial class MergeSocialSignInRequest : INorbixUnauthenticated { }

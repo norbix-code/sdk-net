@@ -118,6 +118,22 @@ public static class NorbixErrorCodes
     /// <summary>The project cannot send the sign-in code e-mail right now (HTTP 401). <see cref="NorbixSignInCodeKind.CannotSend"/>.</summary>
     public const string SignInCodeCannotSend = "CM-ERRORS-MEMBERSHIP-USERS-059";
 
+    /// <summary>
+    /// Gateway code of a social sign-in (the ID-token call or the code
+    /// exchange, HTTP 409) that stopped because a password account already has
+    /// the e-mail: <c>Context</c> carries <c>Reason</c> <c>merge_required</c>,
+    /// the <c>Ticket</c>, <c>Provider</c>, the masked <c>Email</c> and
+    /// <c>NextStep</c>. Read it with <c>NorbixSocialMergeRequired.FromError</c>;
+    /// finish with <c>MergeSocialSignInAsync</c>.
+    /// </summary>
+    public const string SocialMergeRequired = "CM-ERRORS-MEMBERSHIP-068";
+
+    /// <summary>The merge step was refused: wrong password (HTTP 401). <c>Context["AttemptsLeft"]</c> counts down from 4; at 0 the ticket is spent.</summary>
+    public const string SocialMergeWrongPassword = "CM-ERRORS-MEMBERSHIP-069";
+
+    /// <summary>The merge ticket is unknown, used up, expired, of another provider, or the PKCE verifier is wrong or missing (HTTP 400): start the sign-in again.</summary>
+    public const string SocialMergeTicketInvalid = "CM-ERRORS-MEMBERSHIP-070";
+
     /// <summary>True when <paramref name="error"/> is the "e-mail not verified" sign-in refusal (<see cref="EmailNotVerified"/>).</summary>
     public static bool IsEmailNotVerified(Exception? error) =>
         error is NorbixException { IsEmailNotVerified: true };
